@@ -4,6 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tennishub/core/layout/app_page.dart';
 import 'package:tennishub/core/router/app_routes.dart';
 import 'package:tennishub/core/theme/app_spacing.dart';
+import 'package:tennishub/features/bookings/domain/booking.dart';
+import 'package:tennishub/features/bookings/presentation/pages/booking_confirmation_page.dart';
+import 'package:tennishub/features/bookings/presentation/pages/booking_form_page.dart';
+import 'package:tennishub/features/bookings/presentation/state/booking_controller.dart';
 import 'package:tennishub/features/courts/domain/availability.dart';
 import 'package:tennishub/features/courts/presentation/state/availability_controller.dart';
 import 'package:tennishub/features/courts/presentation/state/availability_state.dart';
@@ -12,6 +16,8 @@ import 'package:tennishub/features/courts/presentation/widgets/availability_grid
 import 'package:tennishub/features/courts/presentation/widgets/booking_steps.dart';
 import 'package:tennishub/features/courts/presentation/widgets/booking_summary.dart';
 import 'package:tennishub/features/courts/presentation/widgets/date_selector.dart';
+
+typedef _BookingFlowResult = ({Booking? booking, String? unavailableMessage});
 
 /// Página pública de consulta de quadras e horários.
 class PublicHomePage extends ConsumerStatefulWidget {
@@ -24,6 +30,7 @@ class PublicHomePage extends ConsumerStatefulWidget {
 class _PublicHomePageState extends ConsumerState<PublicHomePage> {
   CourtDaySchedule? _selectedCourt;
   TimeSlot? _selectedSlot;
+  bool _isBookingFlowOpen = false;
 
   @override
   void initState() {
@@ -111,7 +118,9 @@ class _PublicHomePageState extends ConsumerState<PublicHomePage> {
     );
   }
 
-  void _continueBooking() {
+  Future<void> _continueBooking() async {
+    if (_isBookingFlowOpen) return;
+
     final court = _selectedCourt;
     final slot = _selectedSlot;
 
@@ -144,46 +153,71 @@ class _PublicHomePageState extends ConsumerState<PublicHomePage> {
       return;
     }
 
-    // Ponto de integração com o fluxo de agendamento
-    // que será desenvolvido na Issue #23.
-    showDialog<void>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Horário selecionado'),
-          content: Text(
-            'Quadra: ${court.courtName}\n'
-            'Data: ${_formatDate(slot.startsAt)}\n'
-            'Horário: ${_formatTime(slot.startsAt)}'
-            ' - ${_formatTime(slot.endsAt)}\n\n'
-            'A próxima etapa será o preenchimento '
-            'dos dados da reserva.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
+    final controller = ref.read(availabilityControllerProvider.notifier);
+    _isBookingFlowOpen = true;
+    controller.stopAutoRefresh();
+
+    try {
+      // Cada novo agendamento começa com um estado limpo.
+      ref.invalidate(bookingControllerProvider);
+
+      final result = await Navigator.of(context).push<_BookingFlowResult>(
+        MaterialPageRoute<_BookingFlowResult>(
+          builder: (pageContext) {
+            void closeForm(_BookingFlowResult? result) {
+              if (ModalRoute.of(pageContext)?.isCurrent != true) return;
+              Navigator.of(pageContext).pop<_BookingFlowResult>(result);
+            }
+
+            return BookingFormPage(
+              court: court,
+              slot: slot,
+              onBack: () => closeForm(null),
+              onConfirmed: (booking) =>
+                  closeForm((booking: booking, unavailableMessage: null)),
+              onSlotUnavailable: (message) =>
+                  closeForm((booking: null, unavailableMessage: message)),
+            );
+          },
+        ),
+      );
+
+      if (!mounted) return;
+
+      final booking = result?.booking;
+      final unavailableMessage = result?.unavailableMessage;
+
+      if (booking != null) {
+        _clearSelection();
+
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(
+            builder: (pageContext) => BookingConfirmationPage(
+              booking: booking,
+              onReturn: () {
+                if (ModalRoute.of(pageContext)?.isCurrent != true) return;
+                Navigator.of(pageContext).pop();
               },
-              child: const Text('Voltar'),
             ),
-          ],
+          ),
         );
-      },
-    );
-  }
+      } else if (unavailableMessage != null) {
+        _clearSelection();
 
-  String _formatDate(DateTime date) {
-    final day = date.day.toString().padLeft(2, '0');
-    final month = date.month.toString().padLeft(2, '0');
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(unavailableMessage)));
+      }
+    } finally {
+      _isBookingFlowOpen = false;
 
-    return '$day/$month/${date.year}';
-  }
-
-  String _formatTime(DateTime date) {
-    final hour = date.hour.toString().padLeft(2, '0');
-    final minute = date.minute.toString().padLeft(2, '0');
-
-    return '$hour:$minute';
+      if (mounted) {
+        // Reconsulta o mesmo dia, inclusive após erros ou retorno manual.
+        final controller = ref.read(availabilityControllerProvider.notifier);
+        controller.startAutoRefresh();
+        await controller.loadAvailability();
+      }
+    }
   }
 
   Widget _buildAvailability(

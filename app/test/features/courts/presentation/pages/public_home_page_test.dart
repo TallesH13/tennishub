@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tennishub/features/bookings/presentation/pages/booking_form_page.dart';
 import 'package:tennishub/features/courts/domain/availability.dart';
 import 'package:tennishub/features/courts/presentation/state/availability_controller.dart';
 import 'package:tennishub/features/courts/presentation/widgets/availability_grid.dart';
@@ -247,7 +248,9 @@ void main() {
       await closePage(tester);
     });
 
-    testWidgets('Continuar apresenta os dados selecionados', (tester) async {
+    testWidgets('Continuar abre o formulário com os dados selecionados', (
+      tester,
+    ) async {
       await openPage(tester, repository);
 
       await selectFirstFreeSlot(tester);
@@ -258,20 +261,40 @@ void main() {
       await tester.tap(continueButton());
       await tester.pumpAndSettle();
 
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(BookingFormPage), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
 
-      expect(find.text('Horário selecionado'), findsOneWidget);
+      expect(find.text('Quadra 1'), findsOneWidget);
+      expect(find.text('28/11/2026'), findsOneWidget);
+      expect(find.text('08:00 - 09:00'), findsOneWidget);
 
-      expect(find.textContaining('Quadra: Quadra 1'), findsOneWidget);
+      expect(find.byKey(const ValueKey('booking-name-field')), findsOneWidget);
 
-      expect(find.textContaining('Data: 28/11/2026'), findsOneWidget);
+      expect(find.byKey(const ValueKey('booking-phone-field')), findsOneWidget);
 
-      expect(find.textContaining('Horário: 08:00 - 09:00'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('booking-submit-button')),
+        findsOneWidget,
+      );
 
-      await tester.tap(find.text('Voltar'));
+      final backButton = find.byKey(const ValueKey('booking-back-button'));
+
+      expect(backButton, findsOneWidget);
+
+      await tester.ensureVisible(backButton);
+      await tester.tap(backButton);
       await tester.pumpAndSettle();
 
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(BookingFormPage), findsNothing);
+      expect(find.byType(AvailabilityGrid), findsOneWidget);
+
+      expect(repository.fetchCalls, [testToday, testToday]);
+
+      expect(readSummary(tester).court?.courtId, 'court-1');
+
+      expect(readSummary(tester).slot?.startsAt.hour, 8);
+
+      expect(canContinue(tester), isTrue);
 
       await closePage(tester);
     });
