@@ -24,3 +24,14 @@ export function isValidIsoDateTime(value: string): boolean {
     !Number.isNaN(Date.parse(value))
   );
 }
+
+/** Mesmo dia `years` anos depois. 29/02 vira 01/03 quando o ano de destino não é bissexto. */
+export function addYearsToIsoDate(date: string, years: number): string {
+  const [year, month, day] = date.split('-').map(Number) as [number, number, number];
+  return new Date(Date.UTC(year + years, month - 1, day)).toISOString().slice(0, 10);
+}
+
+/** Parâmetro de consulta opcional: vazio (`?courtId=`) conta como ausente. */
+export function optionalQueryParam<T extends z.ZodType>(schema: T) {
+  return z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+}
