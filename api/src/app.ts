@@ -22,6 +22,8 @@ import { CourtsService } from './modules/courts/courts.service.js';
 import { HealthRepository } from './modules/health/health.repository.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import { HealthService } from './modules/health/health.service.js';
+import { ownerReportsRoutes } from './modules/reports/reports.routes.js';
+import { ReportsService } from './modules/reports/reports.service.js';
 import { ScheduleRepository } from './modules/schedule/schedule.repository.js';
 import { ownerScheduleRoutes } from './modules/schedule/schedule.routes.js';
 import { ScheduleService } from './modules/schedule/schedule.service.js';
@@ -110,6 +112,7 @@ export async function buildApp(
     undefined,
     { cancellationDeadlineHours: deps.cancellationDeadlineHours },
   );
+  const reportsService = new ReportsService(deps.db as pg.Pool, courtsRepository, now);
   const sessionManager = new SessionManager(sessionSecret, now);
   const loginRateLimiter = new LoginRateLimiter({ now });
   const authService = new AuthService(
@@ -134,6 +137,7 @@ export async function buildApp(
           await ownerApi.register(ownerCourtsRoutes(courtsService));
           await ownerApi.register(ownerScheduleRoutes(scheduleService));
           await ownerApi.register(ownerBookingsRoutes(bookingsService));
+          await ownerApi.register(ownerReportsRoutes(reportsService));
           if (options.registerOwnerRoutes) {
             await options.registerOwnerRoutes(ownerApi, requireOwnerAuth);
           }
