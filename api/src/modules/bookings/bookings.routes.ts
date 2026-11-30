@@ -82,3 +82,38 @@ export function publicBookingsRoutes(service: BookingsService) {
     });
   };
 }
+
+const reasonField = z
+  .string({ error: 'Informe o motivo.' })
+  .trim()
+  .min(3, { message: 'Informe o motivo (pelo menos 3 caracteres).', abort: true })
+  .max(500, 'O motivo deve ter no máximo 500 caracteres.');
+
+const bookingIdParamsSchema = z.object({
+  id: z.coerce.number().int('Reserva inválida.').positive('Reserva inválida.'),
+});
+
+export const ownerRelocateBodySchema = z.object({
+  courtId: courtIdField,
+  startsAt: startsAtField,
+  reason: reasonField,
+});
+
+export const ownerCancelBodySchema = z.object({ reason: reasonField });
+
+// Montadas dentro de /api/owner, que já exige a sessão do proprietário.
+export function ownerBookingsRoutes(service: BookingsService) {
+  return async function register(app: FastifyInstance): Promise<void> {
+    app.post('/bookings/:id/relocate', async (request) => {
+      const { id } = bookingIdParamsSchema.parse(request.params);
+      const input = ownerRelocateBodySchema.parse(request.body ?? {});
+      return { booking: await service.relocateByOwner(id, input) };
+    });
+
+    app.post('/bookings/:id/cancel', async (request) => {
+      const { id } = bookingIdParamsSchema.parse(request.params);
+      const { reason } = ownerCancelBodySchema.parse(request.body ?? {});
+      return { booking: await service.cancelByOwner(id, reason) };
+    });
+  };
+}

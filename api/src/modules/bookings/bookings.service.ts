@@ -28,6 +28,12 @@ export type RescheduleBookingInput = BookingIdentity & {
   startsAt: string;
 };
 
+export type OwnerRelocationInput = {
+  courtId: number;
+  startsAt: string;
+  reason: string;
+};
+
 export type BookingsServiceOptions = {
   /** D02: o cliente cancela ou remarca até esse número de horas antes do início. */
   cancellationDeadlineHours?: number;
@@ -136,6 +142,78 @@ export class BookingsService {
       await this.claimSlot(client, target);
       return repository.moveTo(booking.id, target.court.id, target.startsAt.toISOString());
     });
+  }
+
+  /**
+   * Realocação pelo proprietário (RF09): mantém o código, grava o motivo e o histórico.
+   * Não passa pelo limite diário (decisão operacional do dono) nem pelo prazo do cliente,
+   * mas ocupa o novo horário com a mesma trava de todas as rotas (#16).
+   */
+  async relocateByOwner(bookingId: number, input: OwnerRelocationInput): Promise<Booking> {
+    const target = await this.resolveTarget(input.courtId, input.startsAt);
+
+    return this.inTransaction(async (client, repository) => {
+      const booking = await this.findForOwner(repository, bookingId);
+
+      if (
+        booking.courtId === target.court.id &&
+        Date.parse(booking.startsAt) === target.startsAt.getTime()
+      ) {
+        throw new ConflictError('BOOKING_SAME_SLOT', 'A reserva já está nesse dia e horário.');
+      }
+
+      await this.claimSlot(client, target);
+      const relocated = await repository.relocateByOwner(
+        booking.id,
+        target.court.id,
+        target.startsAt.toISOString(),
+        input.reason,
+      );
+      await repository.recordChange(booking.id, {
+        action: 'relocate',
+        changedBy: 'owner',
+        previousCourtId: booking.courtId,
+        previousStartsAt: booking.startsAt,
+        newCourtId: relocated.courtId,
+        newStartsAt: relocated.startsAt,
+        reason: input.reason,
+      });
+      return relocated;
+    });
+  }
+
+  async cancelByOwner(bookingId: number, reason: string): Promise<Booking> {
+    return this.inTransaction(async (_client, repository) => {
+      const booking = await this.findForOwner(repository, bookingId);
+      const cancelled = await repository.cancelByOwner(booking.id, reason);
+      await repository.recordChange(booking.id, {
+        action: 'cancel',
+        changedBy: 'owner',
+        previousCourtId: booking.courtId,
+        previousStartsAt: booking.startsAt,
+        newCourtId: null,
+        newStartsAt: null,
+        reason,
+      });
+      return cancelled;
+    });
+  }
+
+  private async findForOwner(repository: BookingsRepository, bookingId: number): Promise<Booking> {
+    const booking = await repository.findById(bookingId, { forUpdate: true });
+    if (!booking) {
+      throw new NotFoundError('Reserva não encontrada.');
+    }
+    if (booking.status === 'cancelled') {
+      throw new ConflictError('BOOKING_ALREADY_CANCELLED', 'Esta reserva já foi cancelada.');
+    }
+    if (Date.parse(booking.startsAt) <= this.now()) {
+      throw new ConflictError(
+        'BOOKING_ALREADY_STARTED',
+        'Esta reserva já começou ou já passou e não pode mais ser alterada.',
+      );
+    }
+    return booking;
   }
 
   private async resolveTarget(courtId: number, startsAt: string): Promise<Target> {

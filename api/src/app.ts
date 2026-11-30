@@ -14,7 +14,7 @@ import { LoginRateLimiter } from './modules/auth/login-rate-limiter.js';
 import { SessionManager } from './modules/auth/session.manager.js';
 import { publicAvailabilityRoutes } from './modules/availability/availability.routes.js';
 import { AvailabilityService } from './modules/availability/availability.service.js';
-import { publicBookingsRoutes } from './modules/bookings/bookings.routes.js';
+import { ownerBookingsRoutes, publicBookingsRoutes } from './modules/bookings/bookings.routes.js';
 import { BookingsService } from './modules/bookings/bookings.service.js';
 import { CourtsRepository } from './modules/courts/courts.repository.js';
 import { ownerCourtsRoutes } from './modules/courts/courts.routes.js';
@@ -133,6 +133,7 @@ export async function buildApp(
           await ownerApi.register(ownerMeRoute(authService));
           await ownerApi.register(ownerCourtsRoutes(courtsService));
           await ownerApi.register(ownerScheduleRoutes(scheduleService));
+          await ownerApi.register(ownerBookingsRoutes(bookingsService));
           if (options.registerOwnerRoutes) {
             await options.registerOwnerRoutes(ownerApi, requireOwnerAuth);
           }
