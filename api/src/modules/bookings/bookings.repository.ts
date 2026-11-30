@@ -1,4 +1,5 @@
 import type { Queryable } from '../../db/pool.js';
+import { ACCENTED_LETTERS, PLAIN_LETTERS, type ClientSearch } from '../../shared/search.js';
 
 export type BookingStatus = 'confirmed' | 'cancelled';
 
@@ -84,6 +85,44 @@ const FIND_BY_ID_FOR_UPDATE = `
   WHERE b.id = $1
   FOR UPDATE OF b`;
 
+export type OwnerBookingFilters = {
+  /** Primeiro dia (AAAA-MM-DD, fuso de São Paulo). `null` não limita. */
+  from: string | null;
+  /** Último dia, incluído. `null` não limita. */
+  to: string | null;
+  courtId: number | null;
+  status: BookingStatus | null;
+  client: ClientSearch | null;
+};
+
+// Filtros opcionais como parâmetros: `NULL` desliga o filtro. O nome é comparado sem
+// acentos ($6, $7 = tabelas de ACCENTED_LETTERS e PLAIN_LETTERS) e o telefone só pelos dígitos.
+// O LEFT JOIN garante uma linha com o total mesmo quando a página pedida está vazia.
+const LIST_FOR_OWNER = `
+  WITH filtered AS (
+    SELECT b.id, b.code, b.court_id, c.name AS court_name, b.starts_at, b.ends_at,
+      b.customer_name, b.customer_phone, b.status, b.needs_relocation, b.relocation_reason,
+      b.cancelled_by, b.cancellation_reason, b.created_at
+    FROM bookings b
+    JOIN courts c ON c.id = b.court_id
+    WHERE ($1::date IS NULL OR b.game_date >= $1::date)
+      AND ($2::date IS NULL OR b.game_date <= $2::date)
+      AND ($3::bigint IS NULL OR b.court_id = $3::bigint)
+      AND ($4::text IS NULL OR b.status = $4::text)
+      AND ($5::text IS NULL
+        OR lower(translate(b.customer_name, $6::text, $7::text)) LIKE $5::text
+        OR b.customer_phone LIKE $8::text)
+  ),
+  page AS (
+    SELECT * FROM filtered
+    ORDER BY starts_at, court_id, id
+    LIMIT $9 OFFSET $10
+  )
+  SELECT t.total, p.*
+  FROM (SELECT count(*) AS total FROM filtered) t
+  LEFT JOIN page p ON true
+  ORDER BY p.starts_at, p.court_id, p.id`;
+
 export type BookingChange = {
   action: 'relocate' | 'cancel';
   changedBy: 'owner' | 'customer';
@@ -148,6 +187,35 @@ export class BookingsRepository {
       [customerPhone, gameDate, exceptBookingId],
     );
     return Number(rows[0]?.total ?? 0);
+  }
+
+  /** Agendamentos vistos pelo proprietário (RF08), em ordem de data e hora. */
+  async listForOwner(
+    filters: OwnerBookingFilters,
+    page: { limit: number; offset: number },
+  ): Promise<{ bookings: Booking[]; total: number }> {
+    // Página vazia: a única linha traz o total e as colunas da reserva nulas.
+    const { rows } = await this.db.query<{ total: string } & (BookingDbRow | { id: null })>(
+      LIST_FOR_OWNER,
+      [
+        filters.from,
+        filters.to,
+        filters.courtId,
+        filters.status,
+        filters.client?.namePattern ?? null,
+        ACCENTED_LETTERS,
+        PLAIN_LETTERS,
+        filters.client?.phonePattern ?? null,
+        page.limit,
+        page.offset,
+      ],
+    );
+    return {
+      total: Number(rows[0]?.total ?? 0),
+      bookings: rows
+        .filter((row): row is { total: string } & BookingDbRow => row.id !== null)
+        .map(mapBookingRow),
+    };
   }
 
   async findByCodeAndPhone(
