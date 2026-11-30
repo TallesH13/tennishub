@@ -74,6 +74,35 @@ void main() {
   });
 
   group('reservas do cliente', () {
+    test('gera códigos diferentes para muitas reservas', () {
+      final codes = <String>{};
+      var created = 0;
+      for (final courtId in ['1', '3', '4']) {
+        for (var hour = 7; hour <= 17; hour++) {
+          for (final day in [
+            wednesday,
+            wednesday.add(const Duration(days: 1)),
+          ]) {
+            codes.add(
+              backend
+                  .createBooking(
+                    BookingRequest(
+                      courtId: courtId,
+                      startsAt: at(day, hour),
+                      customerName: 'Cliente $created',
+                      customerPhone: '31${900000000 + created}',
+                    ),
+                  )
+                  .code,
+            );
+            created++;
+          }
+        }
+      }
+
+      expect(codes, hasLength(created));
+    });
+
     test('cria a reserva com código de 8 caracteres e ocupa o horário', () {
       final booking = backend.createBooking(
         request('1', 10, phone: '(31) 99251-7740'),
@@ -177,7 +206,9 @@ void main() {
 
   group('painel', () {
     test('lista os agendamentos do dia em ordem de horário', () {
-      final bookings = backend.ownerBookings(BookingQuery(date: wednesday));
+      final bookings = backend
+          .ownerBookings(BookingQuery(from: wednesday, to: wednesday))
+          .bookings;
 
       expect(bookings.map((booking) => booking.startsAt.hour), [
         18,
@@ -187,9 +218,82 @@ void main() {
       ]);
     });
 
+    test('sem filtros lista de hoje em diante, em ordem de data e hora', () {
+      final page = backend.ownerBookings(const BookingQuery());
+
+      expect(page.total, 8);
+      expect(page.hasNext, isFalse);
+      expect(
+        page.bookings.map(
+          (booking) =>
+              '${booking.startsAt.day} ${booking.startsAt.hour}h '
+              '${booking.courtName}',
+        ),
+        [
+          '2 18h Quadra 1',
+          '2 18h Quadra Central',
+          '2 19h Quadra 1',
+          '2 19h Quadra 2',
+          '3 9h Quadra 2',
+          '3 20h Quadra 1',
+          '4 10h Quadra Central',
+          '4 17h Quadra 2',
+        ],
+      );
+    });
+
+    test('busca o cliente sem diferenciar maiúsculas nem acentos', () {
+      final byName = backend.ownerBookings(
+        const BookingQuery(client: 'MARCOS vinicius'),
+      );
+      final byPhone = backend.ownerBookings(
+        const BookingQuery(client: '(31) 98765-4321'),
+      );
+
+      expect(byName.bookings.map((booking) => booking.customerName).toSet(), {
+        'Marcos Vinícius Lopes',
+      });
+      expect(byName.total, 2);
+      expect(byPhone.bookings.map((booking) => booking.customerPhone).toSet(), {
+        anaPhone,
+      });
+    });
+
+    test('combina período, quadra e cliente', () {
+      final thursday = DateTime(2026, 12, 3);
+      final friday = DateTime(2026, 12, 4);
+
+      final court2 = backend.ownerBookings(
+        BookingQuery(from: thursday, to: friday, courtId: '2'),
+      );
+      final marcos = backend.ownerBookings(
+        BookingQuery(from: thursday, to: friday, courtId: '2', client: 'lopes'),
+      );
+      final nobody = backend.ownerBookings(
+        BookingQuery(from: thursday, to: friday, client: 'Fulano'),
+      );
+
+      expect(court2.bookings.map((booking) => booking.startsAt), [
+        at(thursday, 9),
+        at(friday, 17),
+      ]);
+      expect(marcos.bookings.single.startsAt, at(friday, 17));
+      expect(nobody.bookings, isEmpty);
+      expect(nobody.total, 0);
+    });
+
+    test('página além do fim volta vazia, com o total', () {
+      final page = backend.ownerBookings(const BookingQuery(page: 2));
+
+      expect(page.bookings, isEmpty);
+      expect(page.total, 8);
+      expect(page.hasPrevious, isTrue);
+    });
+
     test('realocar e cancelar exigem motivo', () {
       final booking = backend
-          .ownerBookings(BookingQuery(date: wednesday))
+          .ownerBookings(BookingQuery(from: wednesday, to: wednesday))
+          .bookings
           .first;
 
       expect(
@@ -203,6 +307,10 @@ void main() {
       );
       expect(
         () => backend.cancelByOwner(booking.id, reason: ''),
+        throwsA(isA<ValidationException>()),
+      );
+      expect(
+        () => backend.cancelByOwner(booking.id, reason: 'ok'),
         throwsA(isA<ValidationException>()),
       );
 
@@ -228,9 +336,11 @@ void main() {
 
         // Quarta às 18h e 19h, e quinta às 20h (quinta ficou sem faixa).
         expect(update.affectedBookings, 3);
-        final court1 = backend.ownerBookings(
-          BookingQuery(date: wednesday, courtId: '1'),
-        );
+        final court1 = backend
+            .ownerBookings(
+              BookingQuery(from: wednesday, to: wednesday, courtId: '1'),
+            )
+            .bookings;
         expect(court1.every((booking) => booking.needsRelocation), isTrue);
       },
     );

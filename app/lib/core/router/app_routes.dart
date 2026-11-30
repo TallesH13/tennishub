@@ -16,6 +16,9 @@ abstract final class AppRoutes {
   static String adminCourtSchedule(String courtId) =>
       '$adminCourts/$courtId/horarios';
 
+  /// Agendamentos dos clientes no painel (RF08, RF09).
+  static const String adminBookings = '/admin/agendamentos';
+
   /// Relatório de locações do proprietário (RF10).
   static const String adminReports = '/admin/relatorios';
 

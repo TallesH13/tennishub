@@ -44,6 +44,18 @@ class AdminHomePage extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
           Card(
             child: ListTile(
+              leading: const Icon(Icons.event_note_outlined),
+              title: const Text('Agendamentos'),
+              subtitle: const Text(
+                'Reservas dos clientes, com filtros, realocação e cancelamento.',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.go(AppRoutes.adminBookings),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Card(
+            child: ListTile(
               leading: const Icon(Icons.bar_chart_outlined),
               title: const Text('Relatório de locações'),
               subtitle: const Text(
@@ -51,14 +63,6 @@ class AdminHomePage extends ConsumerWidget {
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.go(AppRoutes.adminReports),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          const Card(
-            child: ListTile(
-              leading: Icon(Icons.event_outlined),
-              title: Text('Agendamentos'),
-              subtitle: Text('Em construção.'),
             ),
           ),
         ],

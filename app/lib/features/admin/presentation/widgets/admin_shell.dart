@@ -40,6 +40,11 @@ const List<AdminDestination> adminDestinations = [
     route: AppRoutes.adminCourts,
   ),
   AdminDestination(
+    label: 'Agendamentos',
+    icon: Icons.event_note_outlined,
+    route: AppRoutes.adminBookings,
+  ),
+  AdminDestination(
     label: 'Relatórios',
     icon: Icons.bar_chart_outlined,
     route: AppRoutes.adminReports,
@@ -196,11 +201,15 @@ class _SidebarItem extends StatelessWidget {
                 children: [
                   Icon(destination.icon, size: 20, color: foreground),
                   const SizedBox(width: AppSpacing.md - 4),
-                  Text(
-                    destination.label,
-                    style: TextStyle(
-                      color: foreground,
-                      fontWeight: FontWeight.w500,
+                  Expanded(
+                    child: Text(
+                      destination.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: foreground,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],
