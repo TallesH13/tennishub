@@ -67,6 +67,34 @@ const FIND_BY_CODE_AND_PHONE_FOR_UPDATE = `
   WHERE b.code = $1 AND b.customer_phone = $2
   FOR UPDATE OF b`;
 
+const FIND_BY_ID = `
+  SELECT b.id, b.code, b.court_id, c.name AS court_name, b.starts_at, b.ends_at,
+    b.customer_name, b.customer_phone, b.status, b.needs_relocation, b.relocation_reason,
+    b.cancelled_by, b.cancellation_reason, b.created_at
+  FROM bookings b
+  JOIN courts c ON c.id = b.court_id
+  WHERE b.id = $1`;
+
+const FIND_BY_ID_FOR_UPDATE = `
+  SELECT b.id, b.code, b.court_id, c.name AS court_name, b.starts_at, b.ends_at,
+    b.customer_name, b.customer_phone, b.status, b.needs_relocation, b.relocation_reason,
+    b.cancelled_by, b.cancellation_reason, b.created_at
+  FROM bookings b
+  JOIN courts c ON c.id = b.court_id
+  WHERE b.id = $1
+  FOR UPDATE OF b`;
+
+export type BookingChange = {
+  action: 'relocate' | 'cancel';
+  changedBy: 'owner' | 'customer';
+  previousCourtId: number;
+  previousStartsAt: string;
+  newCourtId: number | null;
+  newStartsAt: string | null;
+  reason: string | null;
+  createdAt: string;
+};
+
 export function mapBookingRow(row: BookingDbRow): Booking {
   return {
     id: Number(row.id),
@@ -160,6 +188,100 @@ export class BookingsRepository {
       [bookingId, courtId, startsAt],
     );
     return mapBookingRow(rows[0]!);
+  }
+
+  async findById(
+    bookingId: number,
+    options: { forUpdate?: boolean } = {},
+  ): Promise<Booking | null> {
+    const sql = options.forUpdate ? FIND_BY_ID_FOR_UPDATE : FIND_BY_ID;
+    const { rows } = await this.db.query<BookingDbRow>(sql, [bookingId]);
+    return rows[0] ? mapBookingRow(rows[0]) : null;
+  }
+
+  async relocateByOwner(
+    bookingId: number,
+    courtId: number,
+    startsAt: string,
+    reason: string,
+  ): Promise<Booking> {
+    const { rows } = await this.db.query<BookingDbRow>(
+      `WITH updated AS (
+         UPDATE bookings
+         SET court_id = $2, starts_at = $3::timestamptz,
+             ends_at = $3::timestamptz + interval '1 hour',
+             relocation_reason = $4, needs_relocation = false
+         WHERE id = $1
+         RETURNING *
+       )
+       SELECT ${BOOKING_COLUMNS} FROM updated b JOIN courts c ON c.id = b.court_id`,
+      [bookingId, courtId, startsAt, reason],
+    );
+    return mapBookingRow(rows[0]!);
+  }
+
+  async cancelByOwner(bookingId: number, reason: string): Promise<Booking> {
+    const { rows } = await this.db.query<BookingDbRow>(
+      `WITH updated AS (
+         UPDATE bookings
+         SET status = 'cancelled', cancelled_at = now(), cancelled_by = 'owner',
+             cancellation_reason = $2
+         WHERE id = $1
+         RETURNING *
+       )
+       SELECT ${BOOKING_COLUMNS} FROM updated b JOIN courts c ON c.id = b.court_id`,
+      [bookingId, reason],
+    );
+    return mapBookingRow(rows[0]!);
+  }
+
+  async recordChange(bookingId: number, change: Omit<BookingChange, 'createdAt'>): Promise<void> {
+    await this.db.query(
+      `INSERT INTO booking_changes
+         (booking_id, action, changed_by, previous_court_id, previous_starts_at,
+          new_court_id, new_starts_at, reason)
+       VALUES ($1, $2, $3, $4, $5::timestamptz, $6, $7::timestamptz, $8)`,
+      [
+        bookingId,
+        change.action,
+        change.changedBy,
+        change.previousCourtId,
+        change.previousStartsAt,
+        change.newCourtId,
+        change.newStartsAt,
+        change.reason,
+      ],
+    );
+  }
+
+  async listChanges(bookingId: number): Promise<BookingChange[]> {
+    const { rows } = await this.db.query<{
+      action: 'relocate' | 'cancel';
+      changed_by: 'owner' | 'customer';
+      previous_court_id: string;
+      previous_starts_at: Date;
+      new_court_id: string | null;
+      new_starts_at: Date | null;
+      reason: string | null;
+      created_at: Date;
+    }>(
+      `SELECT action, changed_by, previous_court_id, previous_starts_at, new_court_id,
+              new_starts_at, reason, created_at
+       FROM booking_changes
+       WHERE booking_id = $1
+       ORDER BY created_at ASC, id ASC`,
+      [bookingId],
+    );
+    return rows.map((row) => ({
+      action: row.action,
+      changedBy: row.changed_by,
+      previousCourtId: Number(row.previous_court_id),
+      previousStartsAt: row.previous_starts_at.toISOString(),
+      newCourtId: row.new_court_id === null ? null : Number(row.new_court_id),
+      newStartsAt: row.new_starts_at?.toISOString() ?? null,
+      reason: row.reason,
+      createdAt: row.created_at.toISOString(),
+    }));
   }
 
   /** Devolve `null` quando o código já existe, para o serviço tentar outro. */

@@ -159,7 +159,7 @@ Uma faixa `startHour: 8`, `endHour: 22` libera os horários de 8h a 21h. Salvar 
 | POST | `/api/owner/bookings/:id/relocate` | `{ "courtId", "startsAt", "reason" }` | `200 { "booking": Reserva }` |
 | POST | `/api/owner/bookings/:id/cancel` | `{ "reason" }` | `200 { "booking": Reserva }` |
 
-O motivo é obrigatório nas duas ações (`422` com `field: "reason"`).
+O motivo é obrigatório nas duas ações (`422` com `field: "reason"`). A realocação pelo proprietário não passa pelo limite de 2 reservas por dia nem pelo prazo de cancelamento do cliente; destino ocupado ou fora da disponibilidade responde `409 SLOT_UNAVAILABLE` e a reserva fica como estava. As duas ações guardam o histórico (horário anterior, novo horário e motivo) e a resposta traz nome e telefone do cliente para o proprietário avisá-lo (D05).
 
 ### Relatório de locações (RF10)
 
