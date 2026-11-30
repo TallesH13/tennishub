@@ -167,7 +167,27 @@ O motivo é obrigatório nas duas ações (`422` com `field: "reason"`). A realo
 
 | Método | Rota | Resposta |
 |---|---|---|
-| GET | `/api/owner/reports/rentals?from=&to=&courtId=&client=` | `200 { "rentals": [{ "id", "startsAt", "courtId", "courtName", "clientName", "clientPhone", "valueCents" }] }` |
+| GET | `/api/owner/reports/rentals?from=&to=&courtId=&client=` | `200 { "rentals": [{ "id", "startsAt", "courtId", "courtName", "clientName", "clientPhone", "valueCents" }], "totals", "byCourt", ... }` |
 | GET | `/api/owner/reports/rentals.pdf?from=&to=&courtId=&client=` | `200` com `application/pdf` |
 
-`client` busca por parte do nome ou do telefone. Os totais são calculados no app a partir das locações.
+`from` e `to` são obrigatórios e incluem o dia final; o período vai até 1 ano. Fim antes do início ou período maior que 1 ano respondem `422`; quadra inexistente, `404`. `client` busca por parte do nome (sem diferenciar maiúsculas nem acentos) ou do telefone em qualquer formatação.
+
+Entram só as reservas confirmadas que já terminaram; canceladas, futuras e em andamento ficam de fora. `valueCents` é o valor por hora atual da quadra, ou `null` quando ela não tem valor (D04).
+
+A resposta também traz os totais, que o app pode usar no lugar de recalcular:
+
+```json
+{
+  "from": "2030-01-01",
+  "to": "2030-01-31",
+  "courtId": null,
+  "courtName": null,
+  "client": null,
+  "generatedAt": "2030-01-31T15:30:00.000Z",
+  "rentals": [],
+  "totals": { "count": 3, "hours": 3, "valueCents": 16000 },
+  "byCourt": [{ "courtId": 1, "courtName": "Quadra 1", "count": 2, "hours": 2, "valueCents": 16000 }]
+}
+```
+
+`totals.valueCents` fica `null` quando nenhuma locação tem valor. O PDF (D12) traz o período, a data de emissão, a tabela e os totais por quadra e geral, e vem com o nome `relatorio-locacoes-<from>-a-<to>.pdf`.
