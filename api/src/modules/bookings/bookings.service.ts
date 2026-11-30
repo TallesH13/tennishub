@@ -1,11 +1,12 @@
 import type pg from 'pg';
 import { withTransaction } from '../../db/pool.js';
 import { ConflictError, mapDatabaseError, NotFoundError } from '../../shared/errors.js';
+import { clientSearch } from '../../shared/search.js';
 import type { AvailabilityService } from '../availability/availability.service.js';
 import type { Court, CourtsRepository } from '../courts/courts.repository.js';
 import { todayInSaoPaulo } from '../schedule/schedule.service.js';
 import { generateBookingCode, type BookingCodeGenerator } from './booking-code.js';
-import { BookingsRepository, type Booking } from './bookings.repository.js';
+import { BookingsRepository, type Booking, type BookingStatus } from './bookings.repository.js';
 import { CustomerAttemptLimiter } from './customer-attempt-limiter.js';
 import { claimSlotInTransaction, slotUnavailable } from './slot-guard.js';
 
@@ -32,6 +33,24 @@ export type OwnerRelocationInput = {
   courtId: number;
   startsAt: string;
   reason: string;
+};
+
+export type OwnerBookingsQuery = {
+  from: string | null;
+  to: string | null;
+  courtId: number | null;
+  status: BookingStatus | null;
+  /** Parte do nome ou do telefone do cliente. */
+  client: string | null;
+  page: number;
+  pageSize: number;
+};
+
+export type OwnerBookingsPage = {
+  bookings: Booking[];
+  total: number;
+  page: number;
+  pageSize: number;
 };
 
 export type BookingsServiceOptions = {
@@ -98,6 +117,22 @@ export class BookingsService {
       }
       throw new Error('Não foi possível gerar um código de reserva único.');
     });
+  }
+
+  /** RF08: sem período informado, lista de hoje em diante. */
+  async listForOwner(query: OwnerBookingsQuery): Promise<OwnerBookingsPage> {
+    const from = query.from ?? (query.to === null ? todayInSaoPaulo(new Date(this.now())) : null);
+    const { bookings, total } = await new BookingsRepository(this.pool).listForOwner(
+      {
+        from,
+        to: query.to,
+        courtId: query.courtId,
+        status: query.status,
+        client: query.client === null ? null : clientSearch(query.client),
+      },
+      { limit: query.pageSize, offset: (query.page - 1) * query.pageSize },
+    );
+    return { bookings, total, page: query.page, pageSize: query.pageSize };
   }
 
   async findBooking(identity: BookingIdentity): Promise<Booking> {
