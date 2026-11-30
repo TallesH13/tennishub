@@ -155,9 +155,11 @@ Uma faixa `startHour: 8`, `endHour: 22` libera os horários de 8h a 21h. Salvar 
 
 | Método | Rota | Corpo | Resposta |
 |---|---|---|---|
-| GET | `/api/owner/bookings?date=AAAA-MM-DD&courtId=&status=` | — | `200 { "bookings": [Reserva] }`, em ordem de horário |
+| GET | `/api/owner/bookings?date=&from=&to=&courtId=&status=&client=&page=&pageSize=` | — | `200 { "bookings": [Reserva], "total", "page", "pageSize" }`, em ordem de data e hora |
 | POST | `/api/owner/bookings/:id/relocate` | `{ "courtId", "startsAt", "reason" }` | `200 { "booking": Reserva }` |
 | POST | `/api/owner/bookings/:id/cancel` | `{ "reason" }` | `200 { "booking": Reserva }` |
+
+Na consulta (RF08), todos os filtros são opcionais e se combinam. `date` busca um dia; `from` e `to` buscam um período (incluem o dia final) e não podem vir junto com `date`. Sem período, a lista começa hoje. `client` busca por parte do nome, sem diferenciar maiúsculas nem acentos, ou pelo telefone em qualquer formatação. São 50 itens por página (`pageSize` até 100), e `total` conta todos os que atendem aos filtros. Filtro inválido responde `422`.
 
 O motivo é obrigatório nas duas ações (`422` com `field: "reason"`). A realocação pelo proprietário não passa pelo limite de 2 reservas por dia nem pelo prazo de cancelamento do cliente; destino ocupado ou fora da disponibilidade responde `409 SLOT_UNAVAILABLE` e a reserva fica como estava. As duas ações guardam o histórico (horário anterior, novo horário e motivo) e a resposta traz nome e telefone do cliente para o proprietário avisá-lo (D05).
 
