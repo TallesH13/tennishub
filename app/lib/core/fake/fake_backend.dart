@@ -77,6 +77,35 @@ class FakeBackend {
     return court;
   }
 
+  Court removeCourt(String id, DateTime unavailableFrom) {
+    final court = _court(id);
+    final from = _dateOnly(unavailableFrom);
+    final active = _bookings
+        .where(
+          (booking) =>
+              booking.courtId == id &&
+              booking.isConfirmed &&
+              !_dateOnly(booking.startsAt).isBefore(from),
+        )
+        .length;
+    if (active > 0) {
+      throw CourtHasBookingsException(
+        active == 1
+            ? 'Não é possível remover a quadra: há 1 reserva ativa a partir desta data que precisa ser tratada.'
+            : 'Não é possível remover a quadra: há $active reservas ativas a partir desta data que precisam ser tratadas.',
+        activeBookings: active,
+      );
+    }
+    return updateCourt(
+      id,
+      CourtInput(
+        name: court.name,
+        hourlyPriceCents: court.hourlyPriceCents,
+        unavailableFrom: from,
+      ),
+    );
+  }
+
   void _validateCourt(CourtInput input, {String? ignoreId}) {
     final name = input.name.trim();
     if (name.isEmpty) {
@@ -126,6 +155,13 @@ class FakeBackend {
       throw const ValidationException('Confira os dados informados.', {
         'ranges': 'O horário de fechamento deve ser depois do de abertura.',
       });
+    }
+
+    if (hasOverlappingRanges(hours.ranges)) {
+      throw const ConflictException(
+        'Faixas de horário sobrepostas no mesmo dia da semana.',
+        code: 'SCHEDULE_OVERLAP',
+      );
     }
 
     final versions = _openingHours.putIfAbsent(courtId, () => []);

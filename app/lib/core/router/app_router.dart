@@ -8,6 +8,8 @@ import 'package:tennishub/core/widgets/not_found_page.dart';
 import 'package:tennishub/features/admin/presentation/pages/admin_home_page.dart';
 import 'package:tennishub/features/admin/presentation/widgets/admin_shell.dart';
 import 'package:tennishub/features/auth/presentation/pages/login_page.dart';
+import 'package:tennishub/features/courts/presentation/pages/admin_courts_page.dart';
+import 'package:tennishub/features/courts/presentation/pages/court_schedule_page.dart';
 import 'package:tennishub/features/courts/presentation/pages/public_home_page.dart';
 import 'package:tennishub/features/reports/presentation/pages/reports_page.dart';
 
@@ -41,6 +43,18 @@ GoRouter createAppRouter({
           GoRoute(
             path: AppRoutes.admin,
             builder: (context, state) => const AdminHomePage(),
+          ),
+          GoRoute(
+            path: AppRoutes.adminCourts,
+            builder: (context, state) => const AdminCourtsPage(),
+            routes: [
+              GoRoute(
+                path: ':courtId/horarios',
+                builder: (context, state) => CourtSchedulePage(
+                  courtId: state.pathParameters['courtId']!,
+                ),
+              ),
+            ],
           ),
           GoRoute(
             path: AppRoutes.adminReports,

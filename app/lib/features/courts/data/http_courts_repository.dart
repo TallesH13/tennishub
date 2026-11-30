@@ -37,6 +37,15 @@ class HttpCourtsRepository implements CourtsRepository {
     return _court(await _api.put('/owner/courts/$id', body: input.toJson()));
   }
 
+  @override
+  Future<Court> removeCourt(
+    String id, {
+    required DateTime unavailableFrom,
+  }) async {
+    final body = {'unavailableFrom': formatApiDate(unavailableFrom)};
+    return _court(await _api.delete('/owner/courts/$id', body: body));
+  }
+
   List<Court> _courts(Object? data) => parseResponse(
     () => [
       for (final court in asJsonMap(data).readList('courts'))

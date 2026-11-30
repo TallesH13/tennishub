@@ -27,12 +27,17 @@ class AdminDestination {
   }
 }
 
-/// Telas do painel no menu lateral. As issues #26 e #27 acrescentam as suas.
+/// Telas do painel no menu lateral.
 const List<AdminDestination> adminDestinations = [
   AdminDestination(
     label: 'Início',
     icon: Icons.home_outlined,
     route: AppRoutes.admin,
+  ),
+  AdminDestination(
+    label: 'Quadras',
+    icon: Icons.stadium_outlined,
+    route: AppRoutes.adminCourts,
   ),
   AdminDestination(
     label: 'Relatórios',
