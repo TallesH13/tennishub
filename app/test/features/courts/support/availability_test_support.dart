@@ -131,6 +131,14 @@ class StubCourtsRepository implements CourtsRepository {
   Future<Court> updateCourt(String id, CourtInput input) async {
     throw UnimplementedError();
   }
+
+  @override
+  Future<Court> removeCourt(
+    String id, {
+    required DateTime unavailableFrom,
+  }) async {
+    throw UnimplementedError();
+  }
 }
 
 /// Substitui o repositório real e fixa o relógio.
