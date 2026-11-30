@@ -77,8 +77,10 @@ class ApiClient {
     return _json('PUT', path, body: body);
   }
 
-  /// `DELETE`.
-  Future<Object?> delete(String path) => _json('DELETE', path);
+  /// `DELETE`, com corpo JSON opcional.
+  Future<Object?> delete(String path, {Object? body}) {
+    return _json('DELETE', path, body: body);
+  }
 
   /// `GET` que devolve o conteúdo bruto (ex.: PDF).
   Future<Uint8List> getBytes(

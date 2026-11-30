@@ -39,6 +39,24 @@ final class OpeningRange {
   };
 }
 
+/// Se duas faixas do mesmo dia da semana se sobrepõem.
+bool hasOverlappingRanges(List<OpeningRange> ranges) {
+  final sorted = [...ranges]
+    ..sort((a, b) {
+      final byDay = a.weekday.compareTo(b.weekday);
+      return byDay != 0 ? byDay : a.startHour.compareTo(b.startHour);
+    });
+  for (var i = 1; i < sorted.length; i++) {
+    final previous = sorted[i - 1];
+    final current = sorted[i];
+    if (previous.weekday == current.weekday &&
+        current.startHour < previous.endHour) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /// Horário de funcionamento de uma quadra, válido a partir de [validFrom].
 ///
 /// Mudar o horário cria uma nova vigência; reservas já feitas não somem

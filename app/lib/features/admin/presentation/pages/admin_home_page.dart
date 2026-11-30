@@ -32,6 +32,18 @@ class AdminHomePage extends ConsumerWidget {
           const SizedBox(height: AppSpacing.lg),
           Card(
             child: ListTile(
+              leading: const Icon(Icons.stadium_outlined),
+              title: const Text('Quadras e horários'),
+              subtitle: const Text(
+                'Cadastro de quadras, horário de funcionamento e bloqueios.',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.go(AppRoutes.adminCourts),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Card(
+            child: ListTile(
               leading: const Icon(Icons.bar_chart_outlined),
               title: const Text('Relatório de locações'),
               subtitle: const Text(
@@ -45,7 +57,7 @@ class AdminHomePage extends ConsumerWidget {
           const Card(
             child: ListTile(
               leading: Icon(Icons.event_outlined),
-              title: Text('Agendamentos, quadras e horários'),
+              title: Text('Agendamentos'),
               subtitle: Text('Em construção.'),
             ),
           ),

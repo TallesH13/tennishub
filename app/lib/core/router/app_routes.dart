@@ -9,6 +9,13 @@ abstract final class AppRoutes {
   /// Painel do proprietário. Tudo em `/admin` exige login.
   static const String admin = '/admin';
 
+  /// Quadras do clube no painel (RF06).
+  static const String adminCourts = '/admin/quadras';
+
+  /// Horário de funcionamento e bloqueios de uma quadra (RF07).
+  static String adminCourtSchedule(String courtId) =>
+      '$adminCourts/$courtId/horarios';
+
   /// Relatório de locações do proprietário (RF10).
   static const String adminReports = '/admin/relatorios';
 

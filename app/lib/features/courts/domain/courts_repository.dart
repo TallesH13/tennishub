@@ -17,8 +17,13 @@ abstract interface class CourtsRepository {
 
   Future<Court> createCourt(CourtInput input);
 
-  /// Edita uma quadra. Para removê-la, informe `unavailableFrom` (D11).
+  /// Edita nome e valor de uma quadra.
   Future<Court> updateCourt(String id, CourtInput input);
+
+  /// Tira a quadra do sistema a partir de [unavailableFrom] (D11), mantendo
+  /// o histórico. Lança `CourtHasBookingsException` se houver reservas
+  /// confirmadas a partir dessa data.
+  Future<Court> removeCourt(String id, {required DateTime unavailableFrom});
 }
 
 /// Horário de funcionamento e bloqueios das quadras (painel, RF07).
