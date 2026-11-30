@@ -124,30 +124,80 @@ void main() {
   });
 
   group('painel', () {
-    test('lista com os filtros na URL', () async {
+    test('lista com os filtros e a página na URL', () async {
       final api = FakeApi(
         (_) async => jsonResponse({
           'bookings': [bookingJson],
+          'total': 51,
+          'page': 2,
+          'pageSize': 50,
         }),
         token: sampleToken,
       );
 
-      final bookings = await HttpOwnerBookingsRepository(api.client)
-          .listBookings(
-            BookingQuery(
-              date: DateTime(2026, 12, 2),
-              courtId: '2',
-              status: BookingStatus.confirmed,
-            ),
-          );
+      final page = await HttpOwnerBookingsRepository(api.client).listBookings(
+        BookingQuery(
+          from: DateTime(2026, 12, 2),
+          to: DateTime(2026, 12, 9),
+          courtId: '2',
+          client: ' Ana ',
+          status: BookingStatus.confirmed,
+          page: 2,
+        ),
+      );
 
       expect(api.lastRequest.url.path, '/api/owner/bookings');
       expect(api.lastRequest.url.queryParameters, {
-        'date': '2026-12-02',
+        'from': '2026-12-02',
+        'to': '2026-12-09',
         'courtId': '2',
+        'client': 'Ana',
         'status': 'confirmed',
+        'page': '2',
+        'pageSize': '50',
       });
-      expect(bookings.single.customerName, 'Ana Paula Ribeiro');
+      expect(page.bookings.single.customerName, 'Ana Paula Ribeiro');
+      expect(page.total, 51);
+      expect(page.firstItem, 51);
+      expect(page.lastItem, 51);
+      expect(page.hasPrevious, isTrue);
+      expect(page.hasNext, isFalse);
+    });
+
+    test('sem filtros envia só a página', () async {
+      final api = FakeApi(
+        (_) async => jsonResponse({
+          'bookings': <Object?>[],
+          'total': 0,
+          'page': 1,
+          'pageSize': 50,
+        }),
+        token: sampleToken,
+      );
+
+      final page = await HttpOwnerBookingsRepository(api.client)
+          .listBookings(const BookingQuery());
+
+      expect(api.lastRequest.url.queryParameters, {
+        'page': '1',
+        'pageSize': '50',
+      });
+      expect(page.bookings, isEmpty);
+      expect(page.firstItem, 0);
+      expect(page.lastItem, 0);
+    });
+
+    test('resposta sem o total é recusada', () async {
+      final api = FakeApi(
+        (_) async => jsonResponse({'bookings': <Object?>[]}),
+        token: sampleToken,
+      );
+
+      await expectLater(
+        HttpOwnerBookingsRepository(api.client)
+            .listBookings(const BookingQuery()),
+        throwsA(isA<UnexpectedResponseException>()),
+      );
     });
 
     test('realocação envia o motivo', () async {

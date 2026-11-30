@@ -56,7 +56,7 @@ class FakeOwnerBookingsRepository implements OwnerBookingsRepository {
   final FakeBackend _backend;
 
   @override
-  Future<List<Booking>> listBookings(BookingQuery query) async {
+  Future<BookingPage> listBookings(BookingQuery query) async {
     await _backend.wait();
     return _backend.ownerBookings(query);
   }

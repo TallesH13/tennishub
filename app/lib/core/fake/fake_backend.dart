@@ -1,3 +1,4 @@
+import 'package:tennishub/core/formatting/text_normalizer.dart';
 import 'package:tennishub/core/network/api_exception.dart';
 import 'package:tennishub/core/time/clock.dart';
 import 'package:tennishub/features/bookings/domain/booking.dart';
@@ -25,6 +26,9 @@ class FakeBackend {
 
   /// Limite de reservas confirmadas por telefone no dia do jogo (RF03).
   static const int dailyLimit = 2;
+
+  /// Tamanho mínimo do motivo de realocação e cancelamento, como na API.
+  static const int _minReasonLength = 3;
 
   final List<Court> _courts = [];
   final Map<String, List<OpeningHours>> _openingHours = {};
@@ -372,18 +376,47 @@ class FakeBackend {
 
   // -------------------------------------------------------- reservas (painel)
 
-  List<Booking> ownerBookings(BookingQuery query) {
-    final date = _dateOnly(query.date);
-    return [
-      for (final booking in _bookings)
-        if (_dateOnly(booking.startsAt) == date &&
-            (query.courtId == null || booking.courtId == query.courtId) &&
-            (query.status == null || booking.status == query.status))
-          booking,
-    ]..sort((a, b) {
-      final byTime = a.startsAt.compareTo(b.startsAt);
-      return byTime != 0 ? byTime : a.courtName.compareTo(b.courtName);
-    });
+  BookingPage ownerBookings(BookingQuery query) {
+    final from = _dateOnly(query.from ?? _clock());
+    final to = query.to;
+    final matches =
+        [
+          for (final booking in _bookings)
+            if (_inPeriod(booking.startsAt, from, to) &&
+                (query.courtId == null || booking.courtId == query.courtId) &&
+                (query.status == null || booking.status == query.status) &&
+                _matchesClient(booking, query.client))
+              booking,
+        ]..sort((a, b) {
+          final byTime = a.startsAt.compareTo(b.startsAt);
+          return byTime != 0 ? byTime : a.courtName.compareTo(b.courtName);
+        });
+
+    const pageSize = BookingQuery.pageSize;
+    final start = (query.page - 1) * pageSize;
+    return BookingPage(
+      bookings: matches.skip(start).take(pageSize).toList(),
+      total: matches.length,
+      page: query.page,
+      pageSize: pageSize,
+    );
+  }
+
+  static bool _inPeriod(DateTime startsAt, DateTime from, DateTime? to) {
+    final day = _dateOnly(startsAt);
+    return !day.isBefore(from) && (to == null || !day.isAfter(_dateOnly(to)));
+  }
+
+  /// Nome sem diferenciar maiúsculas nem acentos, ou telefone em qualquer
+  /// formatação.
+  static bool _matchesClient(Booking booking, String? client) {
+    final search = TextNormalizer.forSearch(client ?? '');
+    if (search.isEmpty) {
+      return true;
+    }
+    final digits = onlyDigits(search);
+    return TextNormalizer.forSearch(booking.customerName).contains(search) ||
+        (digits.isNotEmpty && booking.customerPhone.contains(digits));
   }
 
   Booking relocate(
@@ -392,7 +425,7 @@ class FakeBackend {
     required DateTime startsAt,
     required String reason,
   }) {
-    if (reason.trim().isEmpty) {
+    if (reason.trim().length < _minReasonLength) {
       throw const ValidationException('Confira os dados informados.', {
         'reason': 'Informe o motivo da realocação.',
       });
@@ -412,7 +445,7 @@ class FakeBackend {
   }
 
   Booking cancelByOwner(String bookingId, {required String reason}) {
-    if (reason.trim().isEmpty) {
+    if (reason.trim().length < _minReasonLength) {
       throw const ValidationException('Confira os dados informados.', {
         'reason': 'Informe o motivo do cancelamento.',
       });
@@ -445,7 +478,8 @@ class FakeBackend {
       var seed = (_nextCode++ * 2654435761 + 97) & 0x7fffffff;
       final buffer = StringBuffer();
       for (var i = 0; i < 8; i++) {
-        buffer.write(_codeAlphabet[seed % _codeAlphabet.length]);
+        // Bits altos: os baixos do gerador repetem a cada 32 códigos.
+        buffer.write(_codeAlphabet[(seed >> 16) % _codeAlphabet.length]);
         seed = (seed * 1103515245 + 12345) & 0x7fffffff;
       }
       final code = buffer.toString();

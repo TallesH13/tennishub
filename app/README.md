@@ -53,6 +53,7 @@ flutter test
 | `/admin` | Início do painel do proprietário | Exige login |
 | `/admin/quadras` | Quadras: cadastro, edição e remoção | Exige login |
 | `/admin/quadras/:id/horarios` | Horário semanal e bloqueios de uma quadra | Exige login |
+| `/admin/agendamentos` | Agendamentos com filtros, realocação e cancelamento | Exige login |
 | `/admin/relatorios` | Relatório de locações | Exige login |
 
 O app usa URLs com `#` (ex.: `http://localhost:8080/#/admin`), que funcionam em qualquer servidor sem configuração extra.

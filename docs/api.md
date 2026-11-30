@@ -155,11 +155,11 @@ Uma faixa `startHour: 8`, `endHour: 22` libera os horários de 8h a 21h. Salvar 
 
 | Método | Rota | Corpo | Resposta |
 |---|---|---|---|
-| GET | `/api/owner/bookings?date=&from=&to=&courtId=&status=&client=&page=&pageSize=` | — | `200 { "bookings": [Reserva], "total", "page", "pageSize" }`, em ordem de data e hora |
+| GET | `/api/owner/bookings?from=&to=&courtId=&client=&status=&page=&pageSize=` | — | `200 { "bookings": [Reserva], "total", "page", "pageSize" }` |
 | POST | `/api/owner/bookings/:id/relocate` | `{ "courtId", "startsAt", "reason" }` | `200 { "booking": Reserva }` |
 | POST | `/api/owner/bookings/:id/cancel` | `{ "reason" }` | `200 { "booking": Reserva }` |
 
-Na consulta (RF08), todos os filtros são opcionais e se combinam. `date` busca um dia; `from` e `to` buscam um período (incluem o dia final) e não podem vir junto com `date`. Sem período, a lista começa hoje. `client` busca por parte do nome, sem diferenciar maiúsculas nem acentos, ou pelo telefone em qualquer formatação. São 50 itens por página (`pageSize` até 100), e `total` conta todos os que atendem aos filtros. Filtro inválido responde `422`.
+A lista (RF08) combina todos os filtros informados. `from` e `to` são datas `AAAA-MM-DD`, com o dia final incluído; sem `from`, lista de hoje em diante. `client` busca por parte do nome, sem diferenciar maiúsculas nem acentos, ou pelo telefone em qualquer formatação. A ordem é por data e hora e depois pelo nome da quadra. `page` começa em 1 e `pageSize` vale 50 por padrão; `total` é o número de agendamentos com os filtros, somando todas as páginas.
 
 O motivo é obrigatório nas duas ações (`422` com `field: "reason"`). A realocação pelo proprietário não passa pelo limite de 2 reservas por dia nem pelo prazo de cancelamento do cliente; destino ocupado ou fora da disponibilidade responde `409 SLOT_UNAVAILABLE` e a reserva fica como estava. As duas ações guardam o histórico (horário anterior, novo horário e motivo) e a resposta traz nome e telefone do cliente para o proprietário avisá-lo (D05).
 
@@ -167,27 +167,7 @@ O motivo é obrigatório nas duas ações (`422` com `field: "reason"`). A realo
 
 | Método | Rota | Resposta |
 |---|---|---|
-| GET | `/api/owner/reports/rentals?from=&to=&courtId=&client=` | `200 { "rentals": [{ "id", "startsAt", "courtId", "courtName", "clientName", "clientPhone", "valueCents" }], "totals", "byCourt", ... }` |
+| GET | `/api/owner/reports/rentals?from=&to=&courtId=&client=` | `200 { "rentals": [{ "id", "startsAt", "courtId", "courtName", "clientName", "clientPhone", "valueCents" }] }` |
 | GET | `/api/owner/reports/rentals.pdf?from=&to=&courtId=&client=` | `200` com `application/pdf` |
 
-`from` e `to` são obrigatórios e incluem o dia final; o período vai até 1 ano. Fim antes do início ou período maior que 1 ano respondem `422`; quadra inexistente, `404`. `client` busca por parte do nome (sem diferenciar maiúsculas nem acentos) ou do telefone em qualquer formatação.
-
-Entram só as reservas confirmadas que já terminaram; canceladas, futuras e em andamento ficam de fora. `valueCents` é o valor por hora atual da quadra, ou `null` quando ela não tem valor (D04).
-
-A resposta também traz os totais, que o app pode usar no lugar de recalcular:
-
-```json
-{
-  "from": "2030-01-01",
-  "to": "2030-01-31",
-  "courtId": null,
-  "courtName": null,
-  "client": null,
-  "generatedAt": "2030-01-31T15:30:00.000Z",
-  "rentals": [],
-  "totals": { "count": 3, "hours": 3, "valueCents": 16000 },
-  "byCourt": [{ "courtId": 1, "courtName": "Quadra 1", "count": 2, "hours": 2, "valueCents": 16000 }]
-}
-```
-
-`totals.valueCents` fica `null` quando nenhuma locação tem valor. O PDF (D12) traz o período, a data de emissão, a tabela e os totais por quadra e geral, e vem com o nome `relatorio-locacoes-<from>-a-<to>.pdf`.
+`client` busca por parte do nome ou do telefone. Os totais são calculados no app a partir das locações.
