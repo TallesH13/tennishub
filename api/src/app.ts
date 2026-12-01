@@ -29,6 +29,7 @@ import { ownerScheduleRoutes } from './modules/schedule/schedule.routes.js';
 import { ScheduleService } from './modules/schedule/schedule.service.js';
 import { webAppRoutes } from './modules/web/web-app.routes.js';
 import { registerErrorHandling } from './shared/errors.js';
+import { registerSecurityHeaders, serializeRequestForLog } from './shared/security.js';
 
 /** Prefixo de todas as rotas REST. O build do Flutter Web é servido na raiz (#33). */
 export const API_PREFIX = '/api';
@@ -79,6 +80,8 @@ export async function buildApp(
             '*.passwordHash',
             '*.token',
           ],
+          // Sem query string no log: os filtros podem ter nome ou telefone (RNF07).
+          serializers: { req: serializeRequestForLog },
         }
       : (options.logger ?? false);
 
@@ -88,6 +91,7 @@ export async function buildApp(
   });
 
   registerErrorHandling(app);
+  registerSecurityHeaders(app);
 
   const now = deps.now ?? (() => Date.now());
   const sessionSecret = resolveSessionSecret(deps.sessionSecret);
