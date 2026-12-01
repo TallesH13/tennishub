@@ -139,8 +139,9 @@ class _BookingFormState extends State<BookingForm> {
 
                     Expanded(
                       child: Text(
-                        'Seus dados serão utilizados '
-                        'exclusivamente para o agendamento.',
+                        'Seu nome e telefone são usados apenas para este '
+                        'agendamento e só o proprietário da quadra tem acesso '
+                        'a eles. Não pedimos senha nem cadastro.',
                         style: theme.textTheme.bodySmall,
                       ),
                     ),
