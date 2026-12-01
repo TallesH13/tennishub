@@ -30,10 +30,20 @@ class FakeBackend {
   /// Tamanho mínimo do motivo de realocação e cancelamento, como na API.
   static const int _minReasonLength = 3;
 
+  /// Até quanto tempo antes do início o cliente pode cancelar ou remarcar (D02).
+  static const Duration changeDeadline = Duration(hours: 2);
+
+  /// Buscas erradas por código e telefone antes de bloquear, como na API.
+  static const int maxLookupFailures = 10;
+
+  /// Janela em que as buscas erradas são contadas.
+  static const Duration lookupWindow = Duration(minutes: 15);
+
   final List<Court> _courts = [];
   final Map<String, List<OpeningHours>> _openingHours = {};
   final List<ScheduleBlock> _blocks = [];
   final List<Booking> _bookings = [];
+  final List<DateTime> _lookupFailures = [];
   int _nextId = 1;
   int _nextCode = 0;
 
@@ -327,7 +337,17 @@ class FakeBackend {
     return booking;
   }
 
+  /// Busca feita pelo cliente. Como na API, muitas buscas erradas seguidas
+  /// bloqueiam por um tempo (429).
   Booking findBooking(String code, String phone) {
+    final now = _clock();
+    _lookupFailures.removeWhere(
+      (failure) => now.difference(failure) >= lookupWindow,
+    );
+    if (_lookupFailures.length >= maxLookupFailures) {
+      throw const TooManyAttemptsException();
+    }
+
     final normalizedCode = code.trim().toUpperCase();
     final digits = onlyDigits(phone);
     for (final booking in _bookings) {
@@ -335,13 +355,14 @@ class FakeBackend {
         return booking;
       }
     }
+    _lookupFailures.add(now);
     throw const NotFoundException(
-      'Não encontramos uma reserva com esse código e telefone.',
+      'Reserva não encontrada. Confira o código e o telefone.',
     );
   }
 
   Booking cancelByCustomer(String code, String phone) {
-    final booking = _confirmed(findBooking(code, phone));
+    final booking = _changeableByCustomer(findBooking(code, phone));
     return _replace(
       booking.copyWith(
         status: BookingStatus.cancelled,
@@ -356,7 +377,13 @@ class FakeBackend {
     required String courtId,
     required DateTime startsAt,
   }) {
-    final booking = _confirmed(findBooking(code, phone));
+    final booking = _changeableByCustomer(findBooking(code, phone));
+    if (booking.courtId == courtId && booking.startsAt == startsAt) {
+      throw const ConflictException(
+        'A reserva já está nesse dia e horário.',
+        code: 'BOOKING_SAME_SLOT',
+      );
+    }
     final court = _court(courtId);
     _ensureFree(court.id, startsAt, ignoreBookingId: booking.id);
     _ensureDailyLimit(
@@ -505,6 +532,25 @@ class FakeBackend {
       }
     }
     throw const NotFoundException('Agendamento não encontrado.');
+  }
+
+  /// O cliente só cancela ou remarca até [changeDeadline] antes do início.
+  Booking _changeableByCustomer(Booking booking) {
+    _confirmed(booking);
+    final untilStart = booking.startsAt.difference(_clock());
+    if (untilStart <= Duration.zero) {
+      throw const ConflictException(
+        'Esta reserva já começou ou já passou e não pode mais ser alterada.',
+        code: 'BOOKING_ALREADY_STARTED',
+      );
+    }
+    if (untilStart < changeDeadline) {
+      throw const ConflictException(
+        'Só é possível alterar a reserva até 2 horas antes do início.',
+        code: 'CHANGE_DEADLINE_PASSED',
+      );
+    }
+    return booking;
   }
 
   Booking _confirmed(Booking booking) {
