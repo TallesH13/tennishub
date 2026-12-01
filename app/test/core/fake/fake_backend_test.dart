@@ -345,4 +345,93 @@ void main() {
       },
     );
   });
+
+  group('prazo e tentativas do cliente (#24)', () {
+    late DateTime clock;
+
+    setUp(() {
+      clock = now;
+      backend = FakeBackend(clock: () => clock);
+    });
+
+    test('cancela e remarca até 2 horas antes; depois, recusa', () {
+      final booking = backend.createBooking(request('1', 10));
+
+      clock = at(wednesday, 8);
+      expect(
+        () => backend.reschedule(
+          booking.code,
+          '31992517740',
+          courtId: '1',
+          startsAt: at(wednesday, 11),
+        ),
+        returnsNormally,
+      );
+
+      clock = DateTime(2026, 12, 2, 9, 1);
+      expect(
+        () => backend.cancelByCustomer(booking.code, '31992517740'),
+        throwsA(
+          isA<ConflictException>().having(
+            (e) => e.code,
+            'code',
+            'CHANGE_DEADLINE_PASSED',
+          ),
+        ),
+      );
+
+      clock = at(wednesday, 12);
+      expect(
+        () => backend.cancelByCustomer(booking.code, '31992517740'),
+        throwsA(
+          isA<ConflictException>().having(
+            (e) => e.code,
+            'code',
+            'BOOKING_ALREADY_STARTED',
+          ),
+        ),
+      );
+    });
+
+    test('remarcar para o mesmo horário é recusado', () {
+      final booking = backend.createBooking(request('1', 10));
+
+      expect(
+        () => backend.reschedule(
+          booking.code,
+          '31992517740',
+          courtId: '1',
+          startsAt: at(wednesday, 10),
+        ),
+        throwsA(
+          isA<ConflictException>().having(
+            (e) => e.code,
+            'code',
+            'BOOKING_SAME_SLOT',
+          ),
+        ),
+      );
+    });
+
+    test('depois de 10 buscas erradas, bloqueia por 15 minutos', () {
+      final booking = backend.createBooking(request('1', 10));
+      for (var i = 0; i < FakeBackend.maxLookupFailures; i++) {
+        expect(
+          () => backend.findBooking('ABCDEFGH', '31992517740'),
+          throwsA(isA<NotFoundException>()),
+        );
+      }
+
+      expect(
+        () => backend.findBooking(booking.code, '31992517740'),
+        throwsA(isA<TooManyAttemptsException>()),
+      );
+
+      clock = clock.add(FakeBackend.lookupWindow);
+      expect(
+        backend.findBooking(booking.code, '31992517740').id,
+        booking.id,
+      );
+    });
+  });
 }
