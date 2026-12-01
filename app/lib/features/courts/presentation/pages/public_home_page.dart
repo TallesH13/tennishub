@@ -283,7 +283,9 @@ class _PublicHomePageState extends ConsumerState<PublicHomePage> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    final isWideScreen = MediaQuery.sizeOf(context).width >= 1000;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final isWideScreen = screenWidth >= 1000;
+    final isCompactScreen = screenWidth < AppBreakpoints.compact;
 
     final availabilityState = ref.watch(availabilityControllerProvider);
 
@@ -345,13 +347,25 @@ class _PublicHomePageState extends ConsumerState<PublicHomePage> {
 
     return AppPage(
       actions: [
-        if (isWideScreen) ...[
+        if (isWideScreen)
           TextButton(
             onPressed: () => context.go(AppRoutes.home),
             child: const Text('Horários'),
           ),
-          const TextButton(onPressed: null, child: Text('Minha reserva')),
-        ],
+        if (isCompactScreen)
+          IconButton(
+            key: const ValueKey('home-my-booking-link'),
+            tooltip: 'Minha reserva',
+            onPressed: () => context.go(AppRoutes.myBooking),
+            icon: const Icon(Icons.confirmation_number_outlined),
+          )
+        else
+          TextButton.icon(
+            key: const ValueKey('home-my-booking-link'),
+            onPressed: () => context.go(AppRoutes.myBooking),
+            icon: const Icon(Icons.confirmation_number_outlined),
+            label: const Text('Minha reserva'),
+          ),
         TextButton.icon(
           onPressed: () => context.go(AppRoutes.admin),
           icon: const Icon(Icons.lock_outline),
@@ -367,6 +381,15 @@ class _PublicHomePageState extends ConsumerState<PublicHomePage> {
             const Text(
               'Escolha o dia e um horário livre. '
               'Não é preciso criar conta.',
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () => context.go(AppRoutes.myBooking),
+                child: const Text(
+                  'Já reservou? Cancele ou remarque em "Minha reserva"',
+                ),
+              ),
             ),
             const SizedBox(height: AppSpacing.xl),
             const BookingSteps(),

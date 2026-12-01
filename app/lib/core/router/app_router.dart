@@ -9,6 +9,7 @@ import 'package:tennishub/features/admin/presentation/pages/admin_home_page.dart
 import 'package:tennishub/features/admin/presentation/widgets/admin_shell.dart';
 import 'package:tennishub/features/auth/presentation/pages/login_page.dart';
 import 'package:tennishub/features/bookings/presentation/pages/admin_bookings_page.dart';
+import 'package:tennishub/features/bookings/presentation/pages/my_booking_page.dart';
 import 'package:tennishub/features/courts/presentation/pages/admin_courts_page.dart';
 import 'package:tennishub/features/courts/presentation/pages/court_schedule_page.dart';
 import 'package:tennishub/features/courts/presentation/pages/public_home_page.dart';
@@ -32,6 +33,10 @@ GoRouter createAppRouter({
       GoRoute(
         path: AppRoutes.home,
         builder: (context, state) => const PublicHomePage(),
+      ),
+      GoRoute(
+        path: AppRoutes.myBooking,
+        builder: (context, state) => const MyBookingPage(),
       ),
       GoRoute(
         path: AppRoutes.login,
