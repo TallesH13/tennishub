@@ -94,23 +94,13 @@ class _MyBookingPageState extends ConsumerState<MyBookingPage> {
     }
   }
 
-  void _openReschedule(Booking booking) {
-    final availability = ref.read(availabilityControllerProvider.notifier);
-    final bookingDay = DateTime(
-      booking.startsAt.year,
-      booking.startsAt.month,
-      booking.startsAt.day,
-    );
+  void _openReschedule() {
+    // A grade carrega o dia da reserva quando aparece (_RescheduleSection).
     setState(() {
       _isRescheduling = true;
       _newCourt = null;
       _newSlot = null;
     });
-    availability.loadAvailability(
-      day: bookingDay.isBefore(availability.today)
-          ? availability.today
-          : bookingDay,
-    );
   }
 
   void _closeReschedule() {
@@ -215,7 +205,7 @@ class _MyBookingPageState extends ConsumerState<MyBookingPage> {
                     state: state,
                     isRescheduling: _isRescheduling,
                     onCancel: () => _confirmCancel(booking),
-                    onReschedule: () => _openReschedule(booking),
+                    onReschedule: _openReschedule,
                     onNewSearch: _newSearch,
                   ),
                   if (_isRescheduling) ...[
@@ -583,7 +573,7 @@ class _OutcomeBanner extends StatelessWidget {
 
 /// Grade de horários da consulta pública, reaproveitada para escolher o
 /// novo horário.
-class _RescheduleSection extends ConsumerWidget {
+class _RescheduleSection extends ConsumerStatefulWidget {
   const _RescheduleSection({
     required this.booking,
     required this.newCourt,
@@ -605,7 +595,37 @@ class _RescheduleSection extends ConsumerWidget {
   final VoidCallback onClose;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_RescheduleSection> createState() => _RescheduleSectionState();
+}
+
+class _RescheduleSectionState extends ConsumerState<_RescheduleSection> {
+  @override
+  void initState() {
+    super.initState();
+    // Carrega depois do primeiro build, quando a grade já observa o estado:
+    // assim o provider (autoDispose) não é descartado no meio da consulta.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final availability = ref.read(availabilityControllerProvider.notifier);
+      final startsAt = widget.booking.startsAt;
+      final bookingDay = DateTime(startsAt.year, startsAt.month, startsAt.day);
+      availability.loadAvailability(
+        day: bookingDay.isBefore(availability.today)
+            ? availability.today
+            : bookingDay,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final newCourt = widget.newCourt;
+    final newSlot = widget.newSlot;
+    final isSaving = widget.isSaving;
+    final onDateSelected = widget.onDateSelected;
+    final onSlotSelected = widget.onSlotSelected;
+    final onConfirm = widget.onConfirm;
+    final onClose = widget.onClose;
     final state = ref.watch(availabilityControllerProvider);
     final controller = ref.read(availabilityControllerProvider.notifier);
     final textTheme = Theme.of(context).textTheme;
