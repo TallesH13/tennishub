@@ -54,6 +54,14 @@ jobs:
         run: flutter analyze
       - name: Testes
         run: flutter test --coverage
+      - name: Guardar o relatório de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-app
+          path: app/coverage/lcov.info
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Build web
         run: flutter build web --release
 
@@ -98,8 +106,17 @@ jobs:
         run: npm run lint --if-present
       - name: Build
         run: npm run build --if-present
-      - name: Testes
-        run: npm test
+      - name: Testes (com cobertura)
+        run: npm run test:coverage
+      # Registro da cobertura de cada execução (#30): baixe em Actions > execução > Artifacts.
+      - name: Guardar o relatório de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-api
+          path: api/coverage/
+          if-no-files-found: ignore
+          retention-days: 30
 
   # Check único e estável para exigir na proteção da branch main.
   # Jobs ignorados (projeto ainda inexistente) contam como sucesso; falha ou cancelamento reprovam.
