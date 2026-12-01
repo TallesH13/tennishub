@@ -16,6 +16,7 @@ Lucas Lucio Silva Caixeta · Mateus Serretti Mendes Peixoto · Samuel Patrick Lo
 - [Requisitos](docs/requisitos.md) — requisitos funcionais e não funcionais, premissas e restrições
 - [Histórias de usuário e cenários de teste](docs/historias-de-usuario.md)
 - [Testes automatizados](docs/testes.md) — cenários do MVP ligados aos testes, e como medir a cobertura
+- [Segurança e privacidade](docs/seguranca.md) — revisão OWASP, dados pessoais (LGPD) e retenção
 
 ## Estrutura
 

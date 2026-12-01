@@ -1,5 +1,6 @@
 import type { FastifyError, FastifyInstance } from 'fastify';
 import { ZodError } from 'zod';
+import { pathWithoutQuery } from './security.js';
 
 /** Formato único de erro da API: `{ "error": { "code", "message", "details"? } }`. */
 export type ErrorBody = {
@@ -118,6 +119,11 @@ export function registerErrorHandling(app: FastifyInstance): void {
   app.setNotFoundHandler((request, reply) => {
     return reply
       .status(404)
-      .send(body('NOT_FOUND', `Rota ${request.method} ${request.url} não encontrada.`));
+      .send(
+        body(
+          'NOT_FOUND',
+          `Rota ${request.method} ${pathWithoutQuery(request.url)} não encontrada.`,
+        ),
+      );
   });
 }
