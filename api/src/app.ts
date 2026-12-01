@@ -27,9 +27,10 @@ import { ReportsService } from './modules/reports/reports.service.js';
 import { ScheduleRepository } from './modules/schedule/schedule.repository.js';
 import { ownerScheduleRoutes } from './modules/schedule/schedule.routes.js';
 import { ScheduleService } from './modules/schedule/schedule.service.js';
+import { webAppRoutes } from './modules/web/web-app.routes.js';
 import { registerErrorHandling } from './shared/errors.js';
 
-/** Prefixo de todas as rotas REST. O build do Flutter Web será servido na raiz (#4). */
+/** Prefixo de todas as rotas REST. O build do Flutter Web é servido na raiz (#33). */
 export const API_PREFIX = '/api';
 
 export type AppDependencies = {
@@ -40,6 +41,8 @@ export type AppDependencies = {
   bookingWindowDays?: number;
   /** Prazo mínimo, em horas, para o cliente cancelar ou remarcar (D02). Padrão: 2. */
   cancellationDeadlineHours?: number;
+  /** Pasta do build do Flutter Web, servida na raiz. Sem ela, a API serve só `/api`. */
+  webDir?: string | null;
 };
 
 export type BuildAppOptions = {
@@ -147,6 +150,8 @@ export async function buildApp(
     },
     { prefix: API_PREFIX },
   );
+
+  if (deps.webDir) await app.register(webAppRoutes(deps.webDir));
 
   return app;
 }
