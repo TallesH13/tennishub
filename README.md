@@ -7,6 +7,72 @@ Sistema web (Flutter) para agendamento de quadras de tênis. Projeto da discipli
 - **Clientes**: consultam quadras e horários e agendam 1 hora (máx. 2 por dia) informando nome e telefone — **sem login**.
 - **Proprietário**: faz login e gerencia quadras, horários, agendamentos e relatórios de locações.
 
+## Funcionalidades do MVP
+
+**Cliente (sem login)**
+
+- Consulta as quadras e os horários livres do dia, com atualização automática (RF01).
+- Reserva 1 hora informando nome e telefone e recebe um código de 8 caracteres (RF02).
+- No máximo 2 reservas por telefone no mesmo dia (RF03).
+- Em "Minha reserva", consulta, cancela ou remarca com o código e o telefone, até 2 horas antes do jogo (RF04).
+
+**Proprietário (com login)**
+
+- Entra com e-mail e senha; a sessão expira após 30 minutos sem uso (RF05).
+- Cadastra, edita e remove quadras, com valor por hora opcional (RF06).
+- Define os dias e horários de cada quadra, com data de início e bloqueios pontuais (RF07).
+- Consulta os agendamentos com filtros de período, quadra, situação e cliente (RF08).
+- Realoca ou cancela um agendamento com motivo, e vê o telefone do cliente para avisá-lo (RF09).
+- Emite o relatório de locações por período, na tela e em PDF (RF10).
+
+Telas de referência: [protótipo](docs/prototipo.md). As capturas de tela do sistema rodando entram na entrega final (#34).
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    navegador["Navegador<br/>Chrome, Firefox, Edge"]
+    subgraph local["Máquina da apresentação (localhost)"]
+        api["API Node.js + Fastify<br/>/api/* (REST, JSON)"]
+        app["Build do Flutter Web<br/>servido na raiz /"]
+    end
+    neon[("PostgreSQL no Neon<br/>(plano B: PostgreSQL local)")]
+
+    navegador -- "HTTP, mesmo endereço (sem CORS)" --> api
+    api --> app
+    api -- "TLS, SQL com parâmetros" --> neon
+```
+
+- **App (`app/`):** Flutter Web com Riverpod e go_router. Camadas por funcionalidade: `domain` (modelos), `data` (repositórios HTTP e falsos) e `presentation` (telas e estado). Com `API_MODE=fake`, roda sem a API.
+- **API (`api/`):** Node.js 24, TypeScript e Fastify. Camadas: rotas (validação com Zod) → serviços (regras de negócio) → repositórios (SQL). Contrato em [docs/api.md](docs/api.md).
+- **Banco:** PostgreSQL com migrations versionadas ([modelo de dados](docs/modelo-de-dados.md)). Regras críticas garantidas também no banco: índice único por horário, duração de 1 hora e dia do jogo no fuso de São Paulo.
+
+## Rastreabilidade: requisito, issue e teste
+
+| Requisito | Issues (API · App) | Testes principais |
+|---|---|---|
+| RF01 Consulta de quadras e horários | #13 · #22 | `availability.test.ts`, `public_home_page_test.dart` |
+| RF02 Agendamento de 1 hora | #14 · #23 | `bookings.test.ts`, `booking_flow_test.dart` |
+| RF03 Limite de 2 por dia | #15 · #23 | `daily-limit.test.ts` |
+| RF04 Cancelar e remarcar pelo cliente | #17 · #24 | `customer-bookings.test.ts`, `my_booking_page_test.dart` |
+| RF05 Login do proprietário | #10 · #25 | `auth.test.ts`, `login_page_test.dart` |
+| RF06 Gestão de quadras | #11 · #26 | `courts.test.ts`, `admin_courts_page_test.dart` |
+| RF07 Horários das quadras | #12 · #26 | `schedule.test.ts` |
+| RF08 Consulta de agendamentos | #18 · #27 | `owner-bookings-list.test.ts`, `admin_bookings_page_test.dart` |
+| RF09 Realocação pelo proprietário | #19 · #28 | `owner-bookings.test.ts` |
+| RF10 Relatório de locações | #20 · #29 | `reports.test.ts`, `reports_page_test.dart` |
+| RNF01 Concorrência | #16, #30 | `concurrency.test.ts`, `schema.test.ts` |
+| RNF03 Tempo da grade | #13, #33 | `availability.test.ts` (menos de 1,5 s), passo 6 do `demo` |
+| RNF05 e RNF07 Segurança e privacidade | #32 | `access.test.ts`, `security.test.ts` |
+
+Cenário por cenário: [docs/testes.md](docs/testes.md).
+
+## Escopo entregue e backlog
+
+- **Entregue:** RF01 a RF10 e os requisitos não funcionais do MVP, com execução local por um comando ([como rodar](#como-rodar-apresentação)).
+- **Backlog (fora do MVP):** RF11 a RF17, nas issues #36 a #42 (instrutores, pagamento no local, loja, almoxarifado e gamificação). Só entram com solicitação de mudança aprovada.
+- **Notificação automática ao cliente:** fora do MVP (RNF02 e D05); o proprietário avisa por telefone.
+
 ## Equipe
 
 Lucas Lucio Silva Caixeta · Mateus Serretti Mendes Peixoto · Samuel Patrick Lopes de Oliveira · Talles Henrique Furtunato Lima · Tulio Vilela Lopes
@@ -17,6 +83,8 @@ Lucas Lucio Silva Caixeta · Mateus Serretti Mendes Peixoto · Samuel Patrick Lo
 - [Histórias de usuário e cenários de teste](docs/historias-de-usuario.md)
 - [Testes automatizados](docs/testes.md) — cenários do MVP ligados aos testes, e como medir a cobertura
 - [Segurança e privacidade](docs/seguranca.md) — revisão OWASP, dados pessoais (LGPD) e retenção
+- [Teste de usabilidade e navegadores](docs/usabilidade.md) — roteiro e registro dos resultados
+- [Roteiro da demonstração](docs/demonstracao.md) — passo a passo da apresentação e checklist de entrega
 
 ## Estrutura
 
