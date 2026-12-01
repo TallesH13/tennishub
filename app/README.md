@@ -52,6 +52,7 @@ flutter test
 | Rota | Tela | Acesso |
 |---|---|---|
 | `/` | Área pública (consulta e agendamento) | Livre |
+| `/minha-reserva` | Minha reserva: consultar, cancelar e remarcar com código e telefone | Livre |
 | `/login` | Login do proprietário | Livre; com sessão, vai ao painel |
 | `/admin` | Início do painel do proprietário | Exige login |
 | `/admin/quadras` | Quadras: cadastro, edição e remoção | Exige login |
