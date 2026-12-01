@@ -3,6 +3,9 @@ abstract final class AppRoutes {
   /// Área pública do cliente: consulta e agendamento, sem login.
   static const String home = '/';
 
+  /// "Minha reserva": o cliente consulta, cancela ou remarca, sem login.
+  static const String myBooking = '/minha-reserva';
+
   /// Login do proprietário.
   static const String login = '/login';
 
