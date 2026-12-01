@@ -2,7 +2,7 @@
 
 Esquema do PostgreSQL usado pela API (issue #5). As migrations ficam em `api/migrations/` e rodam do zero no Neon e no PostgreSQL local dos testes.
 
-> **Status:** proposta para revisão do grupo (critério de aceitação da #5). Comentem na issue antes do merge.
+> **Status:** em uso na `develop` (migrations de `1795132000000` a `1795132000400`). Atualizado na #34 com a marca de realocação (#12) e o histórico de alterações (#19).
 
 ## Diagrama
 
@@ -55,6 +55,7 @@ erDiagram
         text customer_phone "só dígitos (D07)"
         text code "8 caracteres, único (D06)"
         text status "confirmed | cancelled"
+        boolean needs_relocation "fora do novo horário de funcionamento (#12)"
         text relocation_reason
         timestamptz cancelled_at
         text cancelled_by "customer | owner"
@@ -63,9 +64,23 @@ erDiagram
         timestamptz updated_at
     }
 
+    booking_changes {
+        bigint id PK
+        bigint booking_id FK
+        text action "relocate | cancel"
+        text changed_by "owner | customer"
+        bigint previous_court_id FK
+        timestamptz previous_starts_at
+        bigint new_court_id FK "só na realocação"
+        timestamptz new_starts_at "só na realocação"
+        text reason
+        timestamptz created_at
+    }
+
     courts ||--o{ availability_rules : "funciona em"
     courts ||--o{ schedule_blocks : "bloqueada em"
     courts ||--o{ bookings : "recebe"
+    bookings ||--o{ booking_changes : "tem histórico"
 ```
 
 `owners` não se liga às outras tabelas: o sistema tem um único proprietário (D09), e todas as quadras são dele.
@@ -102,6 +117,6 @@ Uma faixa `start_hour = 8`, `end_hour = 22` gera os horários de 8h, 9h, ..., 21
 
 ## Pontos para o grupo decidir
 
-1. **Histórico de realocação (#19):** a #19 pede histórico com horário anterior, novo horário e motivo. Este modelo guarda só o motivo da última realocação em `bookings.relocation_reason`. A sugestão é que a #19 crie uma tabela `booking_changes` na própria migration dela.
+1. **Histórico de realocação (#19):** resolvido. A tabela `booking_changes` guarda cada realocação e cancelamento, com horário anterior, novo horário, motivo e quem fez.
 2. **Nome de quadra reutilizável:** quando uma quadra recebe `unavailable_from`, o nome dela fica livre para uma quadra nova. Se preferirem manter o nome bloqueado até a data de remoção passar, a mudança é só no índice.
 3. **D01 ainda aberta na #1:** o modelo assume "dia do jogo". Se o grupo ou o professor decidir "dia em que a reserva foi feita", a contagem passa a usar `created_at` e o índice muda.

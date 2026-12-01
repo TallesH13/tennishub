@@ -91,4 +91,15 @@ A cobertura de cada execução do CI fica guardada por 30 dias como artefato (**
 | API | 80% das linhas, funções e instruções, e 75% dos desvios | `npm run test:coverage` (o Vitest reprova abaixo da meta) |
 | App | 85% no total e 90% na lógica de negócio | `.github/scripts/check-coverage.sh`, no workflow Qualidade |
 
-<!-- Resultado registrado: preencher com o resumo do `npm run test:coverage` e do `quality.sh app` na entrega. -->
+### Resultado registrado
+
+Medição do CI em 01/12/2026, no PR #80 (`npm run test:coverage`, 265 testes da API em 30 arquivos, todos passando):
+
+| API | Resultado | Meta |
+|---|---|---|
+| Linhas | 91,68% (2.712 de 2.958) | 80% |
+| Instruções | 91,68% | 80% |
+| Funções | 95,52% (235 de 246) | 80% |
+| Desvios | 88,88% (672 de 756) | 75% |
+
+No app, a verificação "cobertura mínima" do workflow Qualidade passou na mesma execução (metas de 85% no total e 90% na lógica de negócio).
