@@ -157,7 +157,9 @@ class _MyBookingPageState extends ConsumerState<MyBookingPage> {
         _newCourt = null;
         _newSlot = null;
       });
-      await ref.read(availabilityControllerProvider.notifier).loadAvailability();
+      await ref
+          .read(availabilityControllerProvider.notifier)
+          .loadAvailability();
     }
   }
 

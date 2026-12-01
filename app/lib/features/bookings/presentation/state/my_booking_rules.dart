@@ -26,8 +26,7 @@ abstract final class MyBookingRules {
 
   /// Se a reserva ainda pode ser cancelada ou remarcada pelo cliente.
   static bool canChange(Booking booking, DateTime now) =>
-      booking.isConfirmed &&
-      booking.startsAt.difference(now) >= changeDeadline;
+      booking.isConfirmed && booking.startsAt.difference(now) >= changeDeadline;
 
   /// Se o horário da reserva já começou ou passou.
   static bool hasStarted(Booking booking, DateTime now) =>

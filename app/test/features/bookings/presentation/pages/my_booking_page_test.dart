@@ -87,17 +87,18 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('o link "Minha reserva" da tela inicial abre a busca, sem login', (
-    tester,
-  ) async {
-    await openApp(tester, location: AppRoutes.home);
+  testWidgets(
+    'o link "Minha reserva" da tela inicial abre a busca, sem login',
+    (tester) async {
+      await openApp(tester, location: AppRoutes.home);
 
-    await tester.tap(find.byKey(const ValueKey('home-my-booking-link')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('home-my-booking-link')));
+      await tester.pumpAndSettle();
 
-    expect(find.byType(MyBookingPage), findsOneWidget);
-    expect(searchButton, findsOneWidget);
-  });
+      expect(find.byType(MyBookingPage), findsOneWidget);
+      expect(searchButton, findsOneWidget);
+    },
+  );
 
   testWidgets('mostra quadra, data e horário da reserva encontrada', (
     tester,
@@ -183,41 +184,39 @@ void main() {
     expect(rescheduleButton, findsNothing);
   });
 
-  testWidgets('remarca escolhendo um horário livre na grade e mantém o código', (
-    tester,
-  ) async {
-    await openApp(tester);
-    await search(tester);
+  testWidgets(
+    'remarca escolhendo um horário livre na grade e mantém o código',
+    (tester) async {
+      await openApp(tester);
+      await search(tester);
 
-    await tester.tap(rescheduleButton);
-    await tester.pumpAndSettle();
-    expect(find.byType(AvailabilityGrid), findsOneWidget);
+      await tester.tap(rescheduleButton);
+      await tester.pumpAndSettle();
+      expect(find.byType(AvailabilityGrid), findsOneWidget);
 
-    final freeSlot = find
-        .descendant(
-          of: find.byType(DataTable),
-          matching: find.text('Livre'),
-        )
-        .first;
-    await tester.ensureVisible(freeSlot);
-    await tester.tap(freeSlot);
-    await tester.pumpAndSettle();
+      final freeSlot = find
+          .descendant(of: find.byType(DataTable), matching: find.text('Livre'))
+          .first;
+      await tester.ensureVisible(freeSlot);
+      await tester.tap(freeSlot);
+      await tester.pumpAndSettle();
 
-    final confirm = find.byKey(
-      const ValueKey('my-booking-confirm-reschedule-button'),
-    );
-    await tester.ensureVisible(confirm);
-    await tester.tap(confirm);
-    await tester.pumpAndSettle();
+      final confirm = find.byKey(
+        const ValueKey('my-booking-confirm-reschedule-button'),
+      );
+      await tester.ensureVisible(confirm);
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
 
-    expect(find.textContaining('Reserva remarcada'), findsOneWidget);
-    expect(
-      find.textContaining('O código continua o mesmo: ${booking.code}'),
-      findsOneWidget,
-    );
-    expect(find.byType(AvailabilityGrid), findsNothing);
+      expect(find.textContaining('Reserva remarcada'), findsOneWidget);
+      expect(
+        find.textContaining('O código continua o mesmo: ${booking.code}'),
+        findsOneWidget,
+      );
+      expect(find.byType(AvailabilityGrid), findsNothing);
 
-    final moved = backend.findBooking(booking.code, phone);
-    expect(moved.startsAt, isNot(DateTime(2026, 12, 2, 10)));
-  });
+      final moved = backend.findBooking(booking.code, phone);
+      expect(moved.startsAt, isNot(DateTime(2026, 12, 2, 10)));
+    },
+  );
 }

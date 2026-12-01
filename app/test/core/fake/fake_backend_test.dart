@@ -428,10 +428,7 @@ void main() {
       );
 
       clock = clock.add(FakeBackend.lookupWindow);
-      expect(
-        backend.findBooking(booking.code, '31992517740').id,
-        booking.id,
-      );
+      expect(backend.findBooking(booking.code, '31992517740').id, booking.id);
     });
   });
 }

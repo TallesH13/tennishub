@@ -49,18 +49,21 @@ void main() {
   tearDown(() => container.dispose());
 
   group('Minha reserva', () {
-    test('localiza a reserva com código e telefone em qualquer formato', () async {
-      await controller.search(
-        code: ' ${booking.code.toLowerCase()} ',
-        phone: phone,
-      );
+    test(
+      'localiza a reserva com código e telefone em qualquer formato',
+      () async {
+        await controller.search(
+          code: ' ${booking.code.toLowerCase()} ',
+          phone: phone,
+        );
 
-      final state = readState();
-      expect(state.booking?.id, booking.id);
-      expect(state.booking?.courtName, 'Quadra 1');
-      expect(state.booking?.startsAt, wednesday10am);
-      expect(state.errorMessage, isNull);
-    });
+        final state = readState();
+        expect(state.booking?.id, booking.id);
+        expect(state.booking?.courtName, 'Quadra 1');
+        expect(state.booking?.startsAt, wednesday10am);
+        expect(state.errorMessage, isNull);
+      },
+    );
 
     test('dados errados mostram "reserva não encontrada"', () async {
       await controller.search(code: 'ABCDEFGH', phone: phone);
@@ -180,7 +183,10 @@ void main() {
     });
 
     test('pode alterar até 2 horas antes do início', () {
-      expect(MyBookingRules.canChange(booking, DateTime(2026, 12, 2, 8)), isTrue);
+      expect(
+        MyBookingRules.canChange(booking, DateTime(2026, 12, 2, 8)),
+        isTrue,
+      );
       expect(
         MyBookingRules.canChange(booking, DateTime(2026, 12, 2, 8, 1)),
         isFalse,
