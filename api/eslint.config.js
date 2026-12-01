@@ -16,7 +16,14 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/db/migrate.ts', 'src/db/seed.ts', 'src/server.ts'],
+    // Scripts de linha de comando: o console é a saída para quem roda.
+    files: [
+      'src/db/migrate.ts',
+      'src/db/seed.ts',
+      'src/db/maintenance.ts',
+      'src/demo.ts',
+      'src/server.ts',
+    ],
     rules: { 'no-console': 'off' },
   },
   prettier,

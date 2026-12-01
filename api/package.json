@@ -20,7 +20,10 @@
     "test:watch": "vitest",
     "migrate": "tsx src/db/migrate.ts up",
     "migrate:down": "tsx src/db/migrate.ts down",
-    "seed": "tsx src/db/seed.ts"
+    "seed": "tsx src/db/seed.ts",
+    "db:check": "tsx src/db/maintenance.ts check",
+    "db:reset": "tsx src/db/maintenance.ts reset",
+    "demo": "tsx src/demo.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

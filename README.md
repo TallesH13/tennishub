@@ -65,9 +65,83 @@ Se um segredo de verdade for versionado, troque-o no serviço de origem (por exe
 - Conta gratuita no Neon (banco de dados)
 - PostgreSQL 16 local (testes automatizados e plano B)
 
-## Como rodar
+## Como rodar (apresentação)
 
-> Será preenchido conforme o app e a API forem sendo criados.
+Um comando sobe tudo em um endereço só: a API serve o app já compilado, então o navegador não precisa de CORS.
+
+### 1. Primeira vez, em uma máquina limpa
+
+1. Instale o **Node.js 24**, o **Flutter** (canal stable) e o **Google Chrome**. Confira com `node -v` e `flutter doctor` (bastam os itens Flutter e Chrome).
+2. Clone o repositório e entre na pasta:
+   ```bash
+   git clone https://github.com/TallesH13/tennishub.git
+   cd tennishub
+   ```
+3. Copie `api/.env.example` para `api/.env` e preencha:
+   - `DATABASE_URL` e `DATABASE_URL_DIRECT`: as duas conexões do Neon (veja [api/README.md](api/README.md#conectando-ao-neon));
+   - `SESSION_SECRET`: gere com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`;
+   - `OWNER_NAME`, `OWNER_EMAIL` e `OWNER_PASSWORD`: o login do proprietário na demonstração.
+
+### 2. Subir o sistema
+
+No Windows (PowerShell):
+
+```powershell
+.\demo.ps1
+```
+
+No Linux ou macOS:
+
+```bash
+./demo.sh
+```
+
+O comando instala as dependências da API na primeira vez e depois:
+
+1. confere a conexão com o banco e "acorda" o Neon (no plano gratuito, a primeira consulta é lenta);
+2. aplica as migrations;
+3. carrega os dados de exemplo (3 quadras, horários e 2 reservas), sem duplicar se já existirem;
+4. gera o build do app (`flutter build web --release --dart-define=API_MODE=http`);
+5. sobe a API servindo o app;
+6. mede o tempo de resposta da grade de horários (meta: até 1,5 s).
+
+No fim, abra no Chrome o endereço mostrado (padrão: `http://127.0.0.1:3000`). O painel do proprietário fica em `/#/login`. Para encerrar, aperte `Ctrl+C`.
+
+Se o Windows bloquear o script, rode `powershell -ExecutionPolicy Bypass -File .\demo.ps1`.
+
+| Opção | Efeito |
+|---|---|
+| `--reset` | Apaga todos os dados e recria os de exemplo antes de subir. Use antes de apresentar. |
+| `--skip-build` | Não recompila o app; usa o `app/build/web` que já existe. |
+
+Exemplo: `.\demo.ps1 --reset` ou `./demo.sh --reset --skip-build`.
+
+### Antes de apresentar
+
+- [ ] Internet conferida e `.\demo.ps1 --reset` rodado uns minutos antes: o passo 1 já acorda o Neon e o passo 6 confere o tempo da grade.
+- [ ] Login do proprietário testado em `/#/login`.
+- [ ] Plano B pronto (abaixo).
+
+### Plano B
+
+- **Sem internet ou com o Neon fora:** instale o PostgreSQL 16 local, crie o banco `tennishub` e troque no `api/.env`:
+  ```
+  DATABASE_URL=postgres://postgres:postgres@localhost:5432/tennishub
+  DATABASE_URL_DIRECT=
+  ```
+  O mesmo comando aplica as migrations e os dados de exemplo no banco local.
+- **Sem Flutter na máquina:** gere o build em outra máquina (`flutter build web --release --dart-define=API_MODE=http`, na pasta `app`), copie a pasta `app/build/web` e rode com `--skip-build`.
+- **Problema na máquina:** uma segunda máquina com o projeto já instalado e um vídeo gravado da demonstração.
+
+### Comandos avulsos (na pasta `api`)
+
+| Comando | O que faz |
+|---|---|
+| `npm run db:check` | Confere a conexão e mostra o tempo das duas primeiras consultas |
+| `npm run db:reset -- --yes` | Apaga todos os dados e recria os de exemplo (as migrations ficam) |
+| `npm run dev` | Só a API, recarregando a cada alteração (serve o app se houver build) |
+
+Para desenvolver o app com dados falsos, sem a API, veja [app/README.md](app/README.md).
 
 ## Licença
 
