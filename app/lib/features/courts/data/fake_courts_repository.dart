@@ -39,6 +39,15 @@ class FakeCourtsRepository implements CourtsRepository {
     await _backend.wait();
     return _backend.updateCourt(id, input);
   }
+
+  @override
+  Future<Court> removeCourt(
+    String id, {
+    required DateTime unavailableFrom,
+  }) async {
+    await _backend.wait();
+    return _backend.removeCourt(id, unavailableFrom);
+  }
 }
 
 /// [CourtScheduleRepository] em memória, sobre o [FakeBackend].

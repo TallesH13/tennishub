@@ -137,18 +137,117 @@ final class BookingRequest {
 }
 
 /// Filtros da lista de agendamentos do painel (RF08).
+///
+/// Campos `null` não filtram. As datas guardam só o dia e o período inclui o
+/// dia final.
 final class BookingQuery {
-  const BookingQuery({required this.date, this.courtId, this.status});
+  const BookingQuery({
+    this.from,
+    this.to,
+    this.courtId,
+    this.client,
+    this.status,
+    this.page = 1,
+  });
 
-  final DateTime date;
+  /// Agendamentos por página da lista.
+  static const int pageSize = 50;
+
+  /// Primeiro dia. Sem ele, a API lista de hoje em diante.
+  final DateTime? from;
+
+  /// Último dia, incluído. Sem ele, o período não tem fim.
+  final DateTime? to;
+
   final String? courtId;
+
+  /// Parte do nome ou do telefone do cliente.
+  final String? client;
+
   final BookingStatus? status;
 
-  Map<String, String?> toQuery() => {
-    'date': formatApiDate(date),
-    'courtId': courtId,
-    'status': status?.name,
-  };
+  /// Página pedida, a partir de 1.
+  final int page;
+
+  /// Mesmos filtros na página [page].
+  BookingQuery atPage(int page) => BookingQuery(
+    from: from,
+    to: to,
+    courtId: courtId,
+    client: client,
+    status: status,
+    page: page,
+  );
+
+  Map<String, String?> toQuery() {
+    final from = this.from;
+    final to = this.to;
+    return {
+      'from': from == null ? null : formatApiDate(from),
+      'to': to == null ? null : formatApiDate(to),
+      'courtId': courtId,
+      'client': client?.trim(),
+      'status': status?.name,
+      'page': '$page',
+      'pageSize': '$pageSize',
+    };
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is BookingQuery &&
+        other.from == from &&
+        other.to == to &&
+        other.courtId == courtId &&
+        other.client == client &&
+        other.status == status &&
+        other.page == page;
+  }
+
+  @override
+  int get hashCode => Object.hash(from, to, courtId, client, status, page);
+}
+
+/// Uma página da lista de agendamentos do painel.
+final class BookingPage {
+  const BookingPage({
+    required this.bookings,
+    required this.total,
+    required this.page,
+    required this.pageSize,
+  });
+
+  factory BookingPage.fromJson(JsonMap json) {
+    return BookingPage(
+      bookings: [
+        for (final booking in json.readList('bookings'))
+          Booking.fromJson(booking),
+      ],
+      total: json.readInt('total'),
+      page: json.readInt('page'),
+      pageSize: json.readInt('pageSize'),
+    );
+  }
+
+  final List<Booking> bookings;
+
+  /// Total de agendamentos com os filtros, somando todas as páginas.
+  final int total;
+
+  /// Número desta página, a partir de 1.
+  final int page;
+
+  final int pageSize;
+
+  /// Posição do primeiro item desta página na lista toda, a partir de 1.
+  int get firstItem => bookings.isEmpty ? 0 : (page - 1) * pageSize + 1;
+
+  /// Posição do último item desta página na lista toda.
+  int get lastItem => bookings.isEmpty ? 0 : firstItem + bookings.length - 1;
+
+  bool get hasPrevious => page > 1;
+
+  bool get hasNext => page * pageSize < total;
 }
 
 /// Remove tudo que não é dígito (ex.: máscara de telefone).

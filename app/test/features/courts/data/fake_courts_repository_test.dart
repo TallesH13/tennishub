@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tennishub/core/fake/fake_backend.dart';
 import 'package:tennishub/core/network/api_exception.dart';
+import 'package:tennishub/features/bookings/domain/booking.dart';
 import 'package:tennishub/features/courts/data/fake_courts_repository.dart';
 import 'package:tennishub/features/courts/domain/availability.dart';
 import 'package:tennishub/features/courts/domain/court.dart';
@@ -179,5 +180,92 @@ void main() {
         ),
       );
     });
+  });
+
+  group('remoção de quadra', () {
+    test('remove a partir de uma data sem reservas', () async {
+      final court = await courts.removeCourt(
+        '2',
+        unavailableFrom: DateTime(2026, 12, 10),
+      );
+
+      expect(court.unavailableFrom, DateTime(2026, 12, 10));
+      expect(court.name, 'Quadra 2');
+    });
+
+    test('recusa quando há reservas confirmadas a partir da data', () async {
+      await expectLater(
+        courts.removeCourt('1', unavailableFrom: DateTime(2026, 12, 1)),
+        throwsA(
+          isA<CourtHasBookingsException>().having(
+            (e) => e.activeBookings,
+            'activeBookings',
+            3,
+          ),
+        ),
+      );
+    });
+
+    test('quadra inexistente lança NotFoundException', () async {
+      await expectLater(
+        courts.removeCourt('99', unavailableFrom: DateTime(2026, 12, 10)),
+        throwsA(isA<NotFoundException>()),
+      );
+    });
+  });
+
+  test('recusa faixas sobrepostas no mesmo dia', () async {
+    await expectLater(
+      schedule.saveOpeningHours(
+        '1',
+        OpeningHours(
+          validFrom: DateTime(2026, 12, 10),
+          ranges: const [
+            OpeningRange(weekday: 1, startHour: 7, endHour: 12),
+            OpeningRange(weekday: 1, startHour: 11, endHour: 18),
+          ],
+        ),
+      ),
+      throwsA(
+        isA<ConflictException>().having(
+          (e) => e.code,
+          'code',
+          'SCHEDULE_OVERLAP',
+        ),
+      ),
+    );
+  });
+
+  test('remoção com uma reserva usa a mensagem no singular', () async {
+    await courts.createCourt(const CourtInput(name: 'Quadra 5'));
+    final created = (await courts.listAllCourts()).last;
+    await schedule.saveOpeningHours(
+      created.id,
+      OpeningHours(
+        validFrom: DateTime(2026, 11, 1),
+        ranges: const [OpeningRange(weekday: 3, startHour: 7, endHour: 22)],
+      ),
+    );
+    backend.createBooking(
+      BookingRequest(
+        courtId: created.id,
+        startsAt: DateTime(2026, 12, 2, 10),
+        customerName: 'Lucas Teixeira',
+        customerPhone: '31992517740',
+      ),
+    );
+
+    await expectLater(
+      courts.removeCourt(created.id, unavailableFrom: DateTime(2026, 12, 1)),
+      throwsA(
+        isA<CourtHasBookingsException>()
+            .having((e) => e.activeBookings, 'activeBookings', 1)
+            .having(
+              (e) => e.message,
+              'message',
+              contains('há 1 reserva ativa'),
+            ),
+      ),
+    );
   });
 }

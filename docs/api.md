@@ -47,9 +47,9 @@ A `message` é mostrada ao usuário, então deve estar em português e dizer o q
 | 404 | `NOT_FOUND` | Recurso inexistente, ou código e telefone sem reserva | `NotFoundException` |
 | 409 | `SLOT_UNAVAILABLE` | Horário reservado, fechado ou bloqueado | `SlotUnavailableException` |
 | 409 | `DAILY_LIMIT_REACHED` | Telefone já tem 2 reservas no dia do jogo (RF03) | `DailyLimitException` |
-| 409 | outro (ex.: `COURT_NAME_TAKEN`, `BOOKING_ALREADY_CANCELLED`) | Conflito com o estado atual | `ConflictException` |
+| 409 | outro (ex.: `COURT_NAME_TAKEN`, `BOOKING_ALREADY_CANCELLED`, `CHANGE_DEADLINE_PASSED`, `BOOKING_ALREADY_STARTED`, `BOOKING_SAME_SLOT`) | Conflito com o estado atual | `ConflictException` |
 | 422 | `VALIDATION_ERROR` | Dados inválidos; `details` = `[{ "field", "message" }]` | `ValidationException` |
-| 429 | `TOO_MANY_ATTEMPTS` | Muitas tentativas de login | `TooManyAttemptsException` |
+| 429 | `TOO_MANY_ATTEMPTS` | Muitas tentativas de login, ou 10 tentativas sem achar a reserva em 15 minutos (por IP e por telefone) | `TooManyAttemptsException` |
 | 5xx | `INTERNAL_ERROR` | Falha interna, sem detalhes | `ServerException` |
 
 ## Objetos
@@ -155,11 +155,13 @@ Uma faixa `startHour: 8`, `endHour: 22` libera os horários de 8h a 21h. Salvar 
 
 | Método | Rota | Corpo | Resposta |
 |---|---|---|---|
-| GET | `/api/owner/bookings?date=AAAA-MM-DD&courtId=&status=` | — | `200 { "bookings": [Reserva] }`, em ordem de horário |
+| GET | `/api/owner/bookings?from=&to=&courtId=&client=&status=&page=&pageSize=` | — | `200 { "bookings": [Reserva], "total", "page", "pageSize" }` |
 | POST | `/api/owner/bookings/:id/relocate` | `{ "courtId", "startsAt", "reason" }` | `200 { "booking": Reserva }` |
 | POST | `/api/owner/bookings/:id/cancel` | `{ "reason" }` | `200 { "booking": Reserva }` |
 
-O motivo é obrigatório nas duas ações (`422` com `field: "reason"`).
+A lista (RF08) combina todos os filtros informados. `from` e `to` são datas `AAAA-MM-DD`, com o dia final incluído; sem `from`, lista de hoje em diante. `client` busca por parte do nome, sem diferenciar maiúsculas nem acentos, ou pelo telefone em qualquer formatação. A ordem é por data e hora e depois pelo nome da quadra. `page` começa em 1 e `pageSize` vale 50 por padrão; `total` é o número de agendamentos com os filtros, somando todas as páginas.
+
+O motivo é obrigatório nas duas ações (`422` com `field: "reason"`). A realocação pelo proprietário não passa pelo limite de 2 reservas por dia nem pelo prazo de cancelamento do cliente; destino ocupado ou fora da disponibilidade responde `409 SLOT_UNAVAILABLE` e a reserva fica como estava. As duas ações guardam o histórico (horário anterior, novo horário e motivo) e a resposta traz nome e telefone do cliente para o proprietário avisá-lo (D05).
 
 ### Relatório de locações (RF10)
 

@@ -17,11 +17,7 @@ flutter pub get
 flutter run -d chrome
 ```
 
-Por padrão, o app usa **dados falsos em memória** e roda sem a API. Para usar a API real, informe o modo e o endereço na compilação:
-
-```bash
-flutter run -d chrome --dart-define=API_MODE=http --dart-define=API_BASE_URL=http://localhost:8080
-```
+Por padrão, o app usa **dados falsos em memória** e roda sem a API. Para usar a API real, compile com `--dart-define=API_MODE=http` (veja abaixo como).
 
 | Definição | Valores | Padrão |
 |---|---|---|
@@ -30,7 +26,14 @@ flutter run -d chrome --dart-define=API_MODE=http --dart-define=API_BASE_URL=htt
 
 No modo `fake`, o login do proprietário é `proprietario@tennishub.com` / `tennishub123`.
 
-Com o app e a API em portas diferentes, a API precisa liberar CORS para o endereço do app.
+A API não libera CORS: o app e a API precisam estar no mesmo endereço. Para testar com a API real, gere o build e deixe a API servi-lo (é o que o `demo.ps1`/`demo.sh` da raiz fazem):
+
+```bash
+flutter build web --release --dart-define=API_MODE=http
+cd ../api && npm run dev
+```
+
+Depois abra `http://127.0.0.1:3000`. Sem `API_BASE_URL`, o app chama a API no mesmo endereço em que foi aberto.
 
 Se o Chrome não abrir sozinho, use `flutter run -d web-server --web-port 8080` e acesse o endereço exibido no terminal.
 
@@ -49,10 +52,17 @@ flutter test
 | Rota | Tela | Acesso |
 |---|---|---|
 | `/` | Área pública (consulta e agendamento) | Livre |
-| `/admin` | Painel do proprietário | Login (a partir da issue #25) |
-| `/admin/relatorios` | Relatório de locações | Login (a partir da issue #25) |
+| `/minha-reserva` | Minha reserva: consultar, cancelar e remarcar com código e telefone | Livre |
+| `/login` | Login do proprietário | Livre; com sessão, vai ao painel |
+| `/admin` | Início do painel do proprietário | Exige login |
+| `/admin/quadras` | Quadras: cadastro, edição e remoção | Exige login |
+| `/admin/quadras/:id/horarios` | Horário semanal e bloqueios de uma quadra | Exige login |
+| `/admin/agendamentos` | Agendamentos com filtros, realocação e cancelamento | Exige login |
+| `/admin/relatorios` | Relatório de locações | Exige login |
 
 O app usa URLs com `#` (ex.: `http://localhost:8080/#/admin`), que funcionam em qualquer servidor sem configuração extra.
+
+Toda rota em `/admin` sem sessão leva ao login, que depois volta para a tela pedida (`/login?voltar=...`). Quando a API responde 401 em qualquer chamada, a sessão é encerrada como expirada e o login avisa o proprietário. As telas do painel ficam dentro de `AdminShell` (barra superior com "Sair" e menu lateral); para incluir uma tela nova, crie a rota dentro do `ShellRoute` em `app_router.dart` e o item em `adminDestinations`.
 
 ## Estrutura
 

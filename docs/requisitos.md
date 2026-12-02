@@ -98,6 +98,7 @@ Decisões da equipe para os pontos em que o Documento de Visão é omisso ou inc
 | D15 | Banco de dados | Neon Serverless (plano gratuito) como banco principal; PostgreSQL local para testes automatizados e plano B da apresentação, trocando só a `DATABASE_URL`. |
 | D16 | Acesso ao banco | String de conexão só em variável de ambiente, nunca no repositório; uma branch do Neon por integrante; conexão direta nas migrations; travas de concorrência dentro de transação (`pg_advisory_xact_lock`), por causa do pooler do Neon. |
 | D17 | Primeira consulta lenta no Neon | O banco "dorme" no plano gratuito; acordá-lo antes da apresentação e das medições de desempenho (RNF03). |
+| D18 | Retenção de dados pessoais (LGPD) | Proposta: reservas guardadas por 12 meses após a data do jogo; depois, nome e telefone apagados ou anonimizados. Detalhes em [seguranca.md](seguranca.md). |
 
 ## Restrições
 

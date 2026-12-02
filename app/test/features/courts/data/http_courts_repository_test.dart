@@ -241,4 +241,87 @@ void main() {
     expect(created.id, '9');
     expect(created.courtId, '2');
   });
+
+  test(
+    'remove quadra a partir de uma data, com DELETE e a data no corpo',
+    () async {
+      final api = FakeApi(
+        (_) async => jsonResponse({
+          'court': {
+            'id': 2,
+            'name': 'Quadra 2',
+            'hourlyPriceCents': 8000,
+            'unavailableFrom': '2026-12-10',
+          },
+        }),
+        token: sampleToken,
+      );
+
+      final court = await HttpCourtsRepository(api.client)
+          .removeCourt('2', unavailableFrom: DateTime(2026, 12, 10, 15));
+
+      expect(api.lastRequest.method, 'DELETE');
+      expect(api.lastRequest.url.path, '/api/owner/courts/2');
+      expect(api.lastBody, {'unavailableFrom': '2026-12-10'});
+      expect(court.unavailableFrom, DateTime(2026, 12, 10));
+    },
+  );
+
+  test('remoção recusada traz quantas reservas faltam tratar', () async {
+    final api = FakeApi(
+      (_) async => jsonResponse(const {
+        'error': {
+          'code': 'COURT_HAS_BOOKINGS',
+          'message': 'Não é possível remover a quadra: há 3 reservas ativas a partir desta data que precisam ser tratadas.',
+          'details': {'activeBookings': 3},
+        },
+      }, 409),
+      token: sampleToken,
+    );
+
+    await expectLater(
+      HttpCourtsRepository(api.client)
+          .removeCourt('1', unavailableFrom: DateTime(2026, 12, 1)),
+      throwsA(
+        isA<CourtHasBookingsException>()
+            .having((e) => e.activeBookings, 'activeBookings', 3)
+            .having((e) => e.message, 'message', contains('há 3 reservas')),
+      ),
+    );
+  });
+
+  test(
+    'faixas sobrepostas recusadas pela API viram ConflictException',
+    () async {
+      final api = FakeApi(
+        (_) async => jsonResponse(const {
+          'error': {
+            'code': 'SCHEDULE_OVERLAP',
+            'message': 'Faixas de horário sobrepostas no mesmo dia da semana.',
+          },
+        }, 409),
+        token: sampleToken,
+      );
+
+      await expectLater(
+        HttpCourtScheduleRepository(api.client).saveOpeningHours(
+          '1',
+          OpeningHours(
+            validFrom: DateTime(2026, 12, 1),
+            ranges: const [
+              OpeningRange(weekday: 1, startHour: 7, endHour: 12),
+              OpeningRange(weekday: 1, startHour: 11, endHour: 18),
+            ],
+          ),
+        ),
+        throwsA(
+          isA<ConflictException>().having(
+            (e) => e.code,
+            'code',
+            'SCHEDULE_OVERLAP',
+          ),
+        ),
+      );
+    },
+  );
 }

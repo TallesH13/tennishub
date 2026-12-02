@@ -23,7 +23,9 @@ abstract interface class BookingsRepository {
 
 /// Agendamentos vistos pelo proprietário (RF08, RF09).
 abstract interface class OwnerBookingsRepository {
-  Future<List<Booking>> listBookings(BookingQuery query);
+  /// Agendamentos com os filtros de [query], em ordem de data e hora, uma
+  /// página por vez.
+  Future<BookingPage> listBookings(BookingQuery query);
 
   /// Move a reserva para outra quadra ou horário. O motivo é obrigatório.
   Future<Booking> relocateBooking(
