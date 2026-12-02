@@ -6,6 +6,11 @@ import 'package:tennishub/features/bookings/domain/booking.dart';
 
 /// Terça, 01/12/2026, 9h. Quarta (02/12) já tem reservas de exemplo.
 final DateTime now = DateTime(2026, 12, 1, 9);
+final DateTime wednesday = DateTime(2026, 12, 2);
+
+/// Agendamentos de quarta na quadra [courtId].
+BookingQuery wednesdayAt(String courtId) =>
+    BookingQuery(from: wednesday, to: wednesday, courtId: courtId);
 
 void main() {
   late FakeBookingsRepository bookings;
@@ -50,9 +55,7 @@ void main() {
   });
 
   test('o proprietário lista, realoca e cancela', () async {
-    final day = await owner.listBookings(
-      BookingQuery(date: DateTime(2026, 12, 2), courtId: '1'),
-    );
+    final day = (await owner.listBookings(wednesdayAt('1'))).bookings;
     expect(day.map((booking) => booking.startsAt.hour), [18, 19]);
 
     final relocated = await owner.relocateBooking(
@@ -73,19 +76,18 @@ void main() {
 
     final onlyCancelled = await owner.listBookings(
       BookingQuery(
-        date: DateTime(2026, 12, 2),
+        from: wednesday,
+        to: wednesday,
         status: BookingStatus.cancelled,
       ),
     );
-    expect(onlyCancelled.single.id, day.last.id);
+    expect(onlyCancelled.bookings.single.id, day.last.id);
   });
 
   test(
     'realocar para horário ocupado ou agendamento inexistente falha',
     () async {
-      final day = await owner.listBookings(
-        BookingQuery(date: DateTime(2026, 12, 2), courtId: '1'),
-      );
+      final day = (await owner.listBookings(wednesdayAt('1'))).bookings;
 
       await expectLater(
         owner.relocateBooking(

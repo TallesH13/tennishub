@@ -65,14 +65,9 @@ class HttpOwnerBookingsRepository implements OwnerBookingsRepository {
   final ApiClient _api;
 
   @override
-  Future<List<Booking>> listBookings(BookingQuery query) async {
+  Future<BookingPage> listBookings(BookingQuery query) async {
     final data = await _api.get('/owner/bookings', query: query.toQuery());
-    return parseResponse(
-      () => [
-        for (final booking in asJsonMap(data).readList('bookings'))
-          Booking.fromJson(booking),
-      ],
-    );
+    return parseResponse(() => BookingPage.fromJson(asJsonMap(data)));
   }
 
   @override

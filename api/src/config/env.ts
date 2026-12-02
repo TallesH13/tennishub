@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { describeConnection } from '../db/connection.js';
 
@@ -24,7 +25,28 @@ const envSchema = z.object({
       'DATABASE_URL_DIRECT deve ser uma URL postgres://usuario:senha@host/banco',
     ),
   SESSION_SECRET: z.string().min(32, 'SESSION_SECRET deve ter pelo menos 32 caracteres'),
+  BOOKING_WINDOW_DAYS: z.coerce
+    .number()
+    .int('BOOKING_WINDOW_DAYS deve ser um número inteiro de dias')
+    .min(1, 'BOOKING_WINDOW_DAYS deve ser de pelo menos 1 dia')
+    .max(365, 'BOOKING_WINDOW_DAYS deve ser de no máximo 365 dias')
+    .default(30),
+  CANCELLATION_DEADLINE_HOURS: z.coerce
+    .number()
+    .min(0, 'CANCELLATION_DEADLINE_HOURS não pode ser negativo')
+    .max(72, 'CANCELLATION_DEADLINE_HOURS deve ser de no máximo 72 horas')
+    .default(2),
+  // Pasta do build do Flutter Web. Vazia: app/build/web, ao lado da pasta api.
+  WEB_APP_DIR: z
+    .string()
+    .optional()
+    .transform((value) => (value ? value : undefined)),
 });
+
+/** `app/build/web`, gerado por `flutter build web` (vale tanto em src/ quanto em dist/). */
+export const DEFAULT_WEB_APP_DIR = fileURLToPath(
+  new URL('../../../app/build/web', import.meta.url),
+);
 
 export type AppConfig = {
   nodeEnv: 'development' | 'test' | 'production';
@@ -34,6 +56,9 @@ export type AppConfig = {
   databaseUrl: string;
   databaseUrlDirect: string;
   sessionSecret: string;
+  bookingWindowDays: number;
+  cancellationDeadlineHours: number;
+  webAppDir: string;
 };
 
 export class ConfigError extends Error {
@@ -83,6 +108,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     databaseUrl: data.DATABASE_URL,
     databaseUrlDirect: data.DATABASE_URL_DIRECT ?? data.DATABASE_URL,
     sessionSecret: data.SESSION_SECRET,
+    bookingWindowDays: data.BOOKING_WINDOW_DAYS,
+    cancellationDeadlineHours: data.CANCELLATION_DEADLINE_HOURS,
+    webAppDir: data.WEB_APP_DIR ?? DEFAULT_WEB_APP_DIR,
   };
 }
 

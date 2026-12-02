@@ -92,6 +92,15 @@ final class ConflictException extends ApiException {
   const ConflictException(super.message, {super.code}) : super(statusCode: 409);
 }
 
+/// A quadra tem reservas confirmadas a partir da data de remoção (409).
+final class CourtHasBookingsException extends ApiException {
+  const CourtHasBookingsException(super.message, {required this.activeBookings})
+    : super(statusCode: 409, code: 'COURT_HAS_BOOKINGS');
+
+  /// Reservas que precisam ser realocadas ou canceladas antes da remoção.
+  final int activeBookings;
+}
+
 /// Pedido recusado por outro motivo (demais respostas 4xx).
 final class RequestRejectedException extends ApiException {
   const RequestRejectedException(super.message, {super.statusCode, super.code});
@@ -135,6 +144,11 @@ ApiException apiExceptionFromResponse(int statusCode, Object? body) {
       return apiMessage == null
           ? const DailyLimitException()
           : DailyLimitException(apiMessage);
+    case 'COURT_HAS_BOOKINGS':
+      return CourtHasBookingsException(
+        apiMessage ?? 'Não é possível remover a quadra: há reservas ativas a partir desta data.',
+        activeBookings: _intDetail(envelope['details'], 'activeBookings'),
+      );
     case 'VALIDATION_ERROR':
       return ValidationException(
         apiMessage ?? 'Confira os dados informados.',
@@ -180,6 +194,12 @@ ApiException apiExceptionFromResponse(int statusCode, Object? body) {
 }
 
 /// Lê `details` no formato `[{ "field": "...", "message": "..." }]`.
+/// Lê um número de `details` no formato `{ "chave": 3 }`.
+int _intDetail(Object? details, String key) {
+  final value = details is Map<String, Object?> ? details[key] : null;
+  return value is num ? value.toInt() : 0;
+}
+
 Map<String, String> _fieldErrors(Object? details) {
   if (details is! List<Object?>) {
     return const {};

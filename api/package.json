@@ -17,10 +17,14 @@
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
+    "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "migrate": "tsx src/db/migrate.ts up",
     "migrate:down": "tsx src/db/migrate.ts down",
-    "seed": "tsx src/db/seed.ts"
+    "seed": "tsx src/db/seed.ts",
+    "db:check": "tsx src/db/maintenance.ts check",
+    "db:reset": "tsx src/db/maintenance.ts reset",
+    "demo": "tsx src/demo.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
@@ -34,6 +38,7 @@
     "@types/node": "^24.0.0",
     "@types/pg": "^8.15.0",
     "@types/supertest": "^6.0.3",
+    "@vitest/coverage-v8": "^3.2.7",
     "eslint": "^9.35.0",
     "eslint-config-prettier": "^10.1.0",
     "prettier": "^3.6.0",

@@ -1,3 +1,4 @@
+import 'package:tennishub/core/formatting/text_normalizer.dart';
 import 'package:tennishub/core/network/api_exception.dart';
 import 'package:tennishub/core/time/clock.dart';
 import 'package:tennishub/features/bookings/domain/booking.dart';
@@ -26,10 +27,23 @@ class FakeBackend {
   /// Limite de reservas confirmadas por telefone no dia do jogo (RF03).
   static const int dailyLimit = 2;
 
+  /// Tamanho mínimo do motivo de realocação e cancelamento, como na API.
+  static const int _minReasonLength = 3;
+
+  /// Até quanto tempo antes do início o cliente pode cancelar ou remarcar (D02).
+  static const Duration changeDeadline = Duration(hours: 2);
+
+  /// Buscas erradas por código e telefone antes de bloquear, como na API.
+  static const int maxLookupFailures = 10;
+
+  /// Janela em que as buscas erradas são contadas.
+  static const Duration lookupWindow = Duration(minutes: 15);
+
   final List<Court> _courts = [];
   final Map<String, List<OpeningHours>> _openingHours = {};
   final List<ScheduleBlock> _blocks = [];
   final List<Booking> _bookings = [];
+  final List<DateTime> _lookupFailures = [];
   int _nextId = 1;
   int _nextCode = 0;
 
@@ -75,6 +89,35 @@ class FakeBackend {
     );
     _courts[index] = court;
     return court;
+  }
+
+  Court removeCourt(String id, DateTime unavailableFrom) {
+    final court = _court(id);
+    final from = _dateOnly(unavailableFrom);
+    final active = _bookings
+        .where(
+          (booking) =>
+              booking.courtId == id &&
+              booking.isConfirmed &&
+              !_dateOnly(booking.startsAt).isBefore(from),
+        )
+        .length;
+    if (active > 0) {
+      throw CourtHasBookingsException(
+        active == 1
+            ? 'Não é possível remover a quadra: há 1 reserva ativa a partir desta data que precisa ser tratada.'
+            : 'Não é possível remover a quadra: há $active reservas ativas a partir desta data que precisam ser tratadas.',
+        activeBookings: active,
+      );
+    }
+    return updateCourt(
+      id,
+      CourtInput(
+        name: court.name,
+        hourlyPriceCents: court.hourlyPriceCents,
+        unavailableFrom: from,
+      ),
+    );
   }
 
   void _validateCourt(CourtInput input, {String? ignoreId}) {
@@ -126,6 +169,13 @@ class FakeBackend {
       throw const ValidationException('Confira os dados informados.', {
         'ranges': 'O horário de fechamento deve ser depois do de abertura.',
       });
+    }
+
+    if (hasOverlappingRanges(hours.ranges)) {
+      throw const ConflictException(
+        'Faixas de horário sobrepostas no mesmo dia da semana.',
+        code: 'SCHEDULE_OVERLAP',
+      );
     }
 
     final versions = _openingHours.putIfAbsent(courtId, () => []);
@@ -287,7 +337,17 @@ class FakeBackend {
     return booking;
   }
 
+  /// Busca feita pelo cliente. Como na API, muitas buscas erradas seguidas
+  /// bloqueiam por um tempo (429).
   Booking findBooking(String code, String phone) {
+    final now = _clock();
+    _lookupFailures.removeWhere(
+      (failure) => now.difference(failure) >= lookupWindow,
+    );
+    if (_lookupFailures.length >= maxLookupFailures) {
+      throw const TooManyAttemptsException();
+    }
+
     final normalizedCode = code.trim().toUpperCase();
     final digits = onlyDigits(phone);
     for (final booking in _bookings) {
@@ -295,13 +355,14 @@ class FakeBackend {
         return booking;
       }
     }
+    _lookupFailures.add(now);
     throw const NotFoundException(
-      'Não encontramos uma reserva com esse código e telefone.',
+      'Reserva não encontrada. Confira o código e o telefone.',
     );
   }
 
   Booking cancelByCustomer(String code, String phone) {
-    final booking = _confirmed(findBooking(code, phone));
+    final booking = _changeableByCustomer(findBooking(code, phone));
     return _replace(
       booking.copyWith(
         status: BookingStatus.cancelled,
@@ -316,7 +377,13 @@ class FakeBackend {
     required String courtId,
     required DateTime startsAt,
   }) {
-    final booking = _confirmed(findBooking(code, phone));
+    final booking = _changeableByCustomer(findBooking(code, phone));
+    if (booking.courtId == courtId && booking.startsAt == startsAt) {
+      throw const ConflictException(
+        'A reserva já está nesse dia e horário.',
+        code: 'BOOKING_SAME_SLOT',
+      );
+    }
     final court = _court(courtId);
     _ensureFree(court.id, startsAt, ignoreBookingId: booking.id);
     _ensureDailyLimit(
@@ -336,18 +403,47 @@ class FakeBackend {
 
   // -------------------------------------------------------- reservas (painel)
 
-  List<Booking> ownerBookings(BookingQuery query) {
-    final date = _dateOnly(query.date);
-    return [
-      for (final booking in _bookings)
-        if (_dateOnly(booking.startsAt) == date &&
-            (query.courtId == null || booking.courtId == query.courtId) &&
-            (query.status == null || booking.status == query.status))
-          booking,
-    ]..sort((a, b) {
-      final byTime = a.startsAt.compareTo(b.startsAt);
-      return byTime != 0 ? byTime : a.courtName.compareTo(b.courtName);
-    });
+  BookingPage ownerBookings(BookingQuery query) {
+    final from = _dateOnly(query.from ?? _clock());
+    final to = query.to;
+    final matches =
+        [
+          for (final booking in _bookings)
+            if (_inPeriod(booking.startsAt, from, to) &&
+                (query.courtId == null || booking.courtId == query.courtId) &&
+                (query.status == null || booking.status == query.status) &&
+                _matchesClient(booking, query.client))
+              booking,
+        ]..sort((a, b) {
+          final byTime = a.startsAt.compareTo(b.startsAt);
+          return byTime != 0 ? byTime : a.courtName.compareTo(b.courtName);
+        });
+
+    const pageSize = BookingQuery.pageSize;
+    final start = (query.page - 1) * pageSize;
+    return BookingPage(
+      bookings: matches.skip(start).take(pageSize).toList(),
+      total: matches.length,
+      page: query.page,
+      pageSize: pageSize,
+    );
+  }
+
+  static bool _inPeriod(DateTime startsAt, DateTime from, DateTime? to) {
+    final day = _dateOnly(startsAt);
+    return !day.isBefore(from) && (to == null || !day.isAfter(_dateOnly(to)));
+  }
+
+  /// Nome sem diferenciar maiúsculas nem acentos, ou telefone em qualquer
+  /// formatação.
+  static bool _matchesClient(Booking booking, String? client) {
+    final search = TextNormalizer.forSearch(client ?? '');
+    if (search.isEmpty) {
+      return true;
+    }
+    final digits = onlyDigits(search);
+    return TextNormalizer.forSearch(booking.customerName).contains(search) ||
+        (digits.isNotEmpty && booking.customerPhone.contains(digits));
   }
 
   Booking relocate(
@@ -356,7 +452,7 @@ class FakeBackend {
     required DateTime startsAt,
     required String reason,
   }) {
-    if (reason.trim().isEmpty) {
+    if (reason.trim().length < _minReasonLength) {
       throw const ValidationException('Confira os dados informados.', {
         'reason': 'Informe o motivo da realocação.',
       });
@@ -376,7 +472,7 @@ class FakeBackend {
   }
 
   Booking cancelByOwner(String bookingId, {required String reason}) {
-    if (reason.trim().isEmpty) {
+    if (reason.trim().length < _minReasonLength) {
       throw const ValidationException('Confira os dados informados.', {
         'reason': 'Informe o motivo do cancelamento.',
       });
@@ -409,7 +505,8 @@ class FakeBackend {
       var seed = (_nextCode++ * 2654435761 + 97) & 0x7fffffff;
       final buffer = StringBuffer();
       for (var i = 0; i < 8; i++) {
-        buffer.write(_codeAlphabet[seed % _codeAlphabet.length]);
+        // Bits altos: os baixos do gerador repetem a cada 32 códigos.
+        buffer.write(_codeAlphabet[(seed >> 16) % _codeAlphabet.length]);
         seed = (seed * 1103515245 + 12345) & 0x7fffffff;
       }
       final code = buffer.toString();
@@ -435,6 +532,25 @@ class FakeBackend {
       }
     }
     throw const NotFoundException('Agendamento não encontrado.');
+  }
+
+  /// O cliente só cancela ou remarca até [changeDeadline] antes do início.
+  Booking _changeableByCustomer(Booking booking) {
+    _confirmed(booking);
+    final untilStart = booking.startsAt.difference(_clock());
+    if (untilStart <= Duration.zero) {
+      throw const ConflictException(
+        'Esta reserva já começou ou já passou e não pode mais ser alterada.',
+        code: 'BOOKING_ALREADY_STARTED',
+      );
+    }
+    if (untilStart < changeDeadline) {
+      throw const ConflictException(
+        'Só é possível alterar a reserva até 2 horas antes do início.',
+        code: 'CHANGE_DEADLINE_PASSED',
+      );
+    }
+    return booking;
   }
 
   Booking _confirmed(Booking booking) {
