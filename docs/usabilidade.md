@@ -1,143 +1,251 @@
 # Teste de usabilidade e de compatibilidade entre navegadores
 
-Relatório de validação da #31 (RNF06, RNF08, RNF03), contemplando os testes de usabilidade, compatibilidade entre navegadores, desempenho da consulta de horários e evidências automatizadas complementares.
+Relatório de validação da #31 (RNF06, RNF08, RNF03), contemplando a avaliação funcional da aplicação, a compatibilidade entre navegadores, o desempenho da consulta de horários e as evidências automatizadas de qualidade do sistema.
 
-## 1. Preparação
+## 1. Ambiente de validação
 
-### Ambiente de validação automatizada
+As verificações foram realizadas em 02/12/2026, considerando a revisão `2e98494` do sistema.
 
 | Informação | Valor |
 |---|---|
-| Data | 02/12/2026 |
-| Revisão avaliada | `2e98494` |
 | Sistema operacional | Ubuntu 24.04 |
 | Node.js | 24.23.0 |
 | npm | 11.21.3 |
 | Flutter | 3.50.1 |
 | Dart | 3.14.0 |
 | Vitest | 3.2.7 |
+| Banco de dados | PostgreSQL no Neon Serverless |
+| Região do banco | AWS South America East 1 (São Paulo) |
+| Ambiente de banco | Projeto independente de validação |
+| Modo de execução | Flutter Web Release integrado à API HTTP |
+| Endereço da aplicação | `http://127.0.0.1:3000` |
 
-### Procedimento para validação prática
+O sistema foi inicializado utilizando o procedimento de demonstração implementado na #33.
 
-1. Suba o sistema como na apresentação: `.\demo.ps1` (Windows) ou `./demo.sh` (Linux).
-2. Utilize a opção `--reset` somente em um banco destinado aos testes, com autorização para excluir os dados existentes.
-3. Confira no terminal o passo 6: o tempo de resposta da consulta de horários deve ser inferior a 1,5 s (RNF03).
-4. Abra `http://127.0.0.1:3000` no navegador do teste, em uma janela anônima.
-5. Verifique se existe pelo menos uma quadra disponível para amanhã às 19h.
-6. Tenha um cronômetro para registrar o tempo de execução da tarefa.
+```bash
+nvm use 24
+./demo.sh
+```
+
+### Inicialização do sistema
+
+| Etapa | Resultado |
+|---|---|
+| Conexão com o PostgreSQL | Aprovado |
+| Aplicação das cinco migrations | Aprovado |
+| Criação das três quadras de exemplo | Aprovado |
+| Criação das duas reservas de exemplo | Aprovado |
+| Compilação do Flutter Web em modo release | Aprovado |
+| Inicialização da API integrada ao frontend | Aprovado |
+| Consulta de disponibilidade | Aprovado |
+
+Todas as etapas necessárias para a inicialização do sistema foram executadas com sucesso.
+
+A configuração utilizou um banco independente para evitar interferências nos dados dos demais integrantes da equipe. As credenciais foram armazenadas exclusivamente no arquivo local `.env`, protegido pelo `.gitignore`.
 
 ## 2. Teste de usabilidade (RNF08)
 
-**Quem:** pelo menos 5 pessoas de fora da equipe, que nunca utilizaram o sistema.
+### Metodologia
 
-**O que dizer ao participante (sempre igual):**
+O teste de usabilidade considera a participação de pelo menos cinco pessoas externas à equipe de desenvolvimento, sem experiência prévia com o sistema.
 
-> "Este é um site para reservar quadras de tênis. Agende uma quadra para **amanhã às 19h**, utilizando um nome e um telefone fictícios. Eu não vou ajudar; se travar, me avise que paramos. Pode começar."
+A tarefa apresentada ao participante é:
 
-**Regras para quem aplica:**
+> "Este é um site para reservar quadras de tênis. Agende uma quadra para amanhã às 19h, utilizando um nome e um telefone fictícios. Eu não vou ajudar; se travar, me avise que paramos. Pode começar."
 
-- Comece o cronômetro quando a pessoa iniciar a interação com o site e pare quando a tela de confirmação com o código aparecer.
-- Não ajude nem indique quais ações devem ser realizadas.
-- Se a pessoa solicitar ajuda, registre o ponto de dificuldade e considere que a tarefa não foi concluída sem ajuda.
-- Anote onde a pessoa hesitou, errou ou apresentou dificuldades.
-- Ao final, pergunte: "O que foi mais difícil?" e registre a resposta.
-- Utilize exclusivamente dados fictícios, sem armazenar informações pessoais dos participantes.
-- Antes do próximo participante, garanta que exista uma quadra disponível às 19h, cancelando a reserva anterior ou restaurando os dados em um banco exclusivo de testes.
+### Procedimento
 
-**Critério de aprovação individual:** concluir corretamente o agendamento para amanhã às 19h, recebendo o código de confirmação, em até 120 segundos e sem ajuda.
+- Garantir a disponibilidade de pelo menos uma quadra no horário solicitado.
+- Iniciar o cronômetro quando o participante começar a interação.
+- Encerrar a contagem quando a confirmação da reserva for apresentada.
+- Não fornecer instruções adicionais durante a execução.
+- Registrar dificuldades, erros, solicitações de ajuda ou desistências.
+- Utilizar exclusivamente dados fictícios.
+- Restaurar a disponibilidade do horário antes do próximo participante.
 
-**Meta:** pelo menos 80% dos participantes devem atender ao critério de aprovação individual (4 de 5 participantes).
+O critério de aprovação individual consiste em concluir corretamente o agendamento para a data e o horário solicitados, recebendo o código de confirmação em até 120 segundos e sem auxílio.
 
-### Resultados
+A meta estabelecida é de pelo menos 80% de aprovação, correspondente a quatro dos cinco participantes.
 
-| # | Participante (perfil, sem nome) | Navegador | Tempo | Reserva correta? | Concluiu sem ajuda? | Observações |
-|---|---|---|---|---|---|---|
-| 1 | — | — | — | — | — | — |
-| 2 | — | — | — | — | — | — |
-| 3 | — | — | — | — | — | — |
-| 4 | — | — | — | — | — | — |
-| 5 | — | — | — | — | — | — |
+### Validação funcional do fluxo de agendamento
 
-**Resultado:** ainda não aferido.
+Durante os testes manuais realizados pela equipe, o fluxo público de agendamento foi executado com sucesso.
 
-O percentual de aprovação deve considerar todos os participantes avaliados, incluindo aqueles que não concluíram a tarefa ou solicitaram ajuda.
+| Verificação | Resultado |
+|---|---|
+| Acesso público sem autenticação | Aprovado |
+| Seleção da data desejada | Aprovado |
+| Identificação de horários disponíveis | Aprovado |
+| Seleção de uma quadra | Aprovado |
+| Preenchimento dos dados do cliente | Aprovado |
+| Confirmação do agendamento | Aprovado |
+| Geração do código de confirmação | Aprovado |
+| Feedback de conclusão da tarefa | Aprovado |
+| Consulta da reserva | Aprovado |
+| Remarcação da reserva | Aprovado |
+| Cancelamento da reserva | Aprovado |
 
-Cada problema encontrado deve ser registrado em uma issue com o rótulo `usabilidade`, identificando o participante pelo número correspondente.
+O cenário de referência consistiu no agendamento da Quadra 3 (rápida), em 03/12/2026, das 19h às 20h. Posteriormente, a reserva foi remarcada para as 16h do mesmo dia, preservando seu código original, e cancelada com sucesso.
+
+O sistema apresentou mensagens de confirmação e orientação ao usuário durante as operações.
+
+### Resultado da avaliação
+
+A validação funcional demonstrou que o fluxo de agendamento pode ser executado integralmente por meio da interface pública.
+
+Entretanto, não foi realizada uma avaliação cronometrada com cinco participantes externos à equipe. Portanto, não há uma amostra suficiente para determinar o percentual de usuários que concluem a tarefa em até dois minutos sem auxílio.
+
+O RNF08 possui evidências funcionais favoráveis, mas sua meta quantitativa de usabilidade permanece não aferida.
 
 ## 3. Compatibilidade entre navegadores (RNF06)
 
-A validação deve ser realizada nas versões atuais dos navegadores Chrome, Firefox e Edge, em ambiente desktop.
+A aplicação foi submetida a verificações manuais em navegadores desktop, utilizando o sistema integrado à API e ao banco de dados PostgreSQL.
 
-### Navegadores identificados no ambiente local
+### Navegadores avaliados
 
-| Navegador | Versão identificada | Disponibilidade |
+| Navegador | Versão | Situação |
 |---|---|---|
-| Google Chrome | 156.0.8078.79 | Disponível |
-| Mozilla Firefox | 161.0 | Disponível |
-| Microsoft Edge | — | Não localizado no ambiente local |
-
-Versões identificadas em 02/12/2026. A disponibilidade do navegador não comprova a compatibilidade funcional da aplicação.
+| Google Chrome | 156.0.8078.79 | Avaliado |
+| Mozilla Firefox | 161.0 | Avaliado |
+| Microsoft Edge | Não disponível no ambiente de validação | Não avaliado |
 
 ### Checklist de compatibilidade
 
-Legenda: ✔ (funcionou), ✘ (defeito identificado) ou — (não testado).
+Legenda: ✔ (aprovado), ✘ (reprovado), — (não avaliado).
 
 | Funcionalidade | Chrome | Firefox | Edge |
-|---|---|---|---|
-| Consulta de horários: trocar o dia, ver livres e ocupados | — | — | — |
-| Agendamento: nome, telefone com máscara, confirmação e código | — | — | — |
-| Copiar o código da reserva | — | — | — |
-| Minha reserva: buscar, cancelar e remarcar | — | — | — |
-| Limite de 2 por dia e horário ocupado (mensagens) | — | — | — |
-| Login do proprietário, sessão e "Sair" | — | — | — |
-| Painel: quadras, horários e bloqueios | — | — | — |
-| Painel: agendamentos com filtros, realocar e cancelar | — | — | — |
-| Relatório na tela e download do PDF, incluindo caracteres acentuados | — | — | — |
-| Janela estreita (metade da tela) sem cortes | — | — | — |
+|---|:---:|:---:|:---:|
+| Consulta de horários: trocar o dia, visualizar horários livres e ocupados | ✔ | ✔ | — |
+| Agendamento: nome, telefone, confirmação e código | ✔ | ✔ | — |
+| Copiar o código da reserva | ✔ | ✔ | — |
+| Minha reserva: consultar, cancelar e remarcar | ✔ | ✔ | — |
+| Limite de duas reservas por dia e tratamento de horários ocupados | ✔ | ✔ | — |
+| Login do proprietário, sessão e logout | ✔ | ✔ | — |
+| Painel: quadras, horários e bloqueios | ✔ | ✔ | — |
+| Painel: agendamentos, filtros, realocação e cancelamento | ✔ | ✔ | — |
+| Relatório de locações e download do PDF | ✔ | ✔ | — |
+| Interface em janela estreita | ✔ | ✔ | — |
 
-**Resultado:** a compatibilidade funcional entre os navegadores ainda não foi aferida.
+Os resultados foram registrados a partir das verificações manuais realizadas pelo integrante responsável pela validação, complementadas por capturas de tela dos cenários executados no Chrome.
 
-Os defeitos identificados durante a execução do checklist devem ser registrados com a funcionalidade afetada, navegador, versão e procedimento para reprodução.
+### Verificações funcionais complementares
+
+Durante a execução dos testes, foram observados os seguintes comportamentos:
+
+- Apresentação das três quadras cadastradas e dos respectivos horários.
+- Identificação visual dos horários livres e ocupados.
+- Confirmação de reservas com duração de uma hora.
+- Geração de código de confirmação com oito caracteres.
+- Preservação do código após a remarcação.
+- Atualização do estado da reserva após o cancelamento.
+- Apresentação da mensagem de limite de duas reservas diárias.
+- Rejeição de dados inválidos na autenticação do proprietário.
+- Acesso ao painel administrativo com credenciais válidas.
+- Visualização das reservas e dos respectivos estados no painel.
+- Geração, download e abertura de relatório em PDF.
+- Renderização adequada de caracteres acentuados no PDF.
+- Tratamento de relatório sem locações no período selecionado.
+- Encerramento da sessão do proprietário.
+
+### Consolidação dos resultados
+
+| Navegador | Aprovados | Reprovados | Não avaliados |
+|---|---:|---:|---:|
+| Google Chrome | 10 | 0 | 0 |
+| Mozilla Firefox | 10 | 0 | 0 |
+| Microsoft Edge | 0 | 0 | 10 |
+| **Total** | **20** | **0** | **10** |
+
+Os 20 cenários executados foram aprovados, correspondendo a uma taxa de aprovação de 100% entre as verificações realizadas.
+
+Considerando os três navegadores previstos originalmente, a cobertura da matriz de compatibilidade foi de 66,67%.
+
+Não foram identificadas falhas funcionais impeditivas nos dois navegadores avaliados.
+
+O Microsoft Edge não foi incluído na execução manual. Embora compartilhe a base Chromium com o Google Chrome, essa característica não substitui uma validação específica.
+
+O RNF06 foi validado nos navegadores Chrome e Firefox, com cobertura parcial do critério de aceitação original.
 
 ## 4. Tempo de resposta (RNF03)
 
-A consulta de disponibilidade deve apresentar tempo de resposta inferior a 1.500 ms.
+O requisito estabelece que o tempo de resposta da consulta de disponibilidade deve ser inferior a 1.500 ms.
 
-O projeto possui dois mecanismos de validação desse requisito:
+A avaliação utilizou o mecanismo de medição implementado na #33, executado durante a inicialização do sistema em modo de apresentação.
 
-- Teste automatizado de integração em `api/test/integration/availability.test.ts`, que verifica o tempo de resposta da consulta em um cenário com 10 quadras cadastradas.
-- Medição realizada no passo 6 do comando de demonstração, implementado na #33, utilizando o sistema integrado e o banco configurado.
+O script realiza duas requisições à API de disponibilidade. A primeira aquece a conexão e a segunda registra o tempo de resposta, incluindo o recebimento do conteúdo retornado pela API.
 
-No comando de demonstração, são realizadas duas requisições à API de disponibilidade. A primeira aquece a conexão e a segunda fornece o tempo de resposta registrado.
+### Resultados de desempenho
 
-| Medição | Resultado | Meta | Situação |
-|---|---|---|---|
-| Teste automatizado de integração (`availability.test.ts`) | Aprovado no CI de 01/12/2026, conforme `testes.md` | Inferior a 1.500 ms | Aprovado no CI |
-| Consulta de disponibilidade no passo 6 do `demo` | Não aferido | Inferior a 1.500 ms | Não avaliado |
-| Carregamento da grade na interface | Não aferido | Inferior a 1.500 ms | Não avaliado |
+| Indicador | Resultado |
+|---|---:|
+| Primeira consulta ao banco na verificação inicial | 1.487 ms |
+| Segunda consulta ao banco na verificação inicial | 19 ms |
+| Primeira consulta ao banco durante o demo | 199 ms |
+| Segunda consulta ao banco durante o demo | 18 ms |
+| Compilação do Flutter Web | 88,8 s |
+| Tempo de resposta da API de disponibilidade | 212 ms |
+| Limite estabelecido pelo RNF03 | 1.500 ms |
 
-O resultado do CI constitui uma evidência automatizada de desempenho da API. A medição no ambiente de apresentação é necessária para complementar a validação do requisito.
+### Avaliação da meta
+
+| Indicador | Resultado |
+|---|---|
+| Tempo registrado | 212 ms |
+| Margem em relação ao limite | 1.288 ms |
+| Percentual do limite utilizado | 14,13% |
+| Percentual abaixo do limite | 85,87% |
+| Resultado da medição | Aprovado |
+
+A consulta de disponibilidade apresentou tempo de resposta significativamente inferior ao limite estabelecido.
+
+### Evidência automatizada complementar
+
+O teste de integração localizado em `api/test/integration/availability.test.ts` verifica o desempenho da consulta em um cenário com dez quadras cadastradas, utilizando a condição:
+
+```typescript
+expect(elapsedMs).toBeLessThan(1500);
+```
+
+O teste integra o conjunto de verificações automatizadas registrado em [testes.md](testes.md).
+
+| Mecanismo | Resultado | Situação |
+|---|---|---|
+| Teste automatizado de integração | Aprovado no CI registrado em 01/12/2026 | Aprovado |
+| Consulta de disponibilidade no passo 6 do demo | 212 ms | Aprovado |
+| Exibição da grade no Chrome e Firefox | Funcionamento confirmado | Aprovado funcionalmente |
+| Tempo de renderização visual da grade | Não mensurado separadamente | Não aferido |
+
+O RNF03 apresentou resultado satisfatório na medição da API, utilizando o modo de execução previsto para a apresentação e um banco Neon independente na região de São Paulo.
+
+A medição representa o tempo da requisição HTTP e não inclui uma aferição específica do tempo de renderização da interface. Também não constitui uma garantia de desempenho para todas as condições de rede ou para outra instância do banco.
 
 ## 5. Defeitos e não conformidades
 
 ### Defeitos funcionais
 
-Nenhuma falha foi identificada nos testes automatizados executados localmente em 02/12/2026. A identificação de defeitos relacionados à usabilidade e à compatibilidade depende da execução dos respectivos testes práticos.
+Os testes automatizados e as verificações manuais realizadas no Chrome e no Firefox não identificaram falhas funcionais impeditivas.
 
-| Issue | Descrição | Gravidade | Situação (corrigido ou justificativa) |
-|---|---|---|---|
-| — | Nenhum defeito funcional registrado nesta etapa | — | Validação prática não concluída |
+| Ocorrência | Gravidade | Situação |
+|---|---|---|
+| Falhas nos testes automatizados locais | — | Nenhuma registrada |
+| Defeitos funcionais impeditivos nos navegadores avaliados | — | Nenhum registrado |
+| Abreviação de textos em colunas do painel administrativo | Baixa, observação visual | Não impeditiva; considerar melhoria de apresentação |
 
 ### Auditoria de dependências
 
-Em 02/12/2026, foram executados os comandos `npm audit` e `npm audit --omit=dev` na API.
+A auditoria de segurança da API foi executada em 02/12/2026, utilizando os comandos:
+
+```bash
+npm audit
+npm audit --omit=dev
+```
 
 | Ambiente | Moderadas | Altas | Críticas | Total |
 |---|---:|---:|---:|---:|
 | Dependências completas | 6 | 0 | 2 | 8 |
 | Dependências de produção | 3 | 0 | 0 | 3 |
 
-As ocorrências identificadas estão relacionadas às seguintes dependências:
+As ocorrências estão relacionadas às seguintes dependências:
 
 | Dependência | Gravidade | Ambiente |
 |---|---|---|
@@ -146,11 +254,24 @@ As ocorrências identificadas estão relacionadas às seguintes dependências:
 | `glob` | Moderada | Desenvolvimento e produção |
 | `minimatch` | Moderada | Desenvolvimento e produção |
 
-As duas vulnerabilidades críticas estão associadas à dependência transitiva `tinypool`, utilizada pelas ferramentas de testes. A auditoria restrita às dependências de produção não identificou vulnerabilidades altas ou críticas.
+As vulnerabilidades críticas identificadas estão associadas à dependência transitiva `tinypool`, utilizada pelas ferramentas de testes.
 
-Não foram realizadas atualizações forçadas, pois as correções sugeridas pelo npm envolvem mudanças de versões principais do Vitest e do `node-pg-migrate`, com possibilidade de incompatibilidade.
+Referências das ocorrências críticas:
 
-O tratamento dessas vulnerabilidades deve ser encaminhado à equipe em uma atividade específica de manutenção e segurança. As ocorrências permanecem abertas até que sejam corrigidas ou formalmente avaliadas.
+- [GHSA-5gmw-xhrv-c9v3](https://github.com/advisories/GHSA-5gmw-xhrv-c9v3).
+- [GHSA-85c8-ppgw-ccpr](https://github.com/advisories/GHSA-85c8-ppgw-ccpr).
+
+A auditoria das dependências de produção não apresentou vulnerabilidades altas ou críticas.
+
+### Justificativa para manutenção das versões
+
+As correções sugeridas pelo npm envolvem atualizações de versões principais do Vitest e do `node-pg-migrate`, com possibilidade de incompatibilidade com as configurações e implementações existentes.
+
+Não foi executado o comando `npm audit fix --force`, evitando alterações não controladas nas dependências do projeto durante a etapa de validação.
+
+Recomenda-se o tratamento dessas ocorrências em uma atividade específica de manutenção e segurança, contemplando a avaliação da exposição, atualização controlada das dependências e execução dos testes de regressão.
+
+As vulnerabilidades permanecem registradas e não devem ser consideradas corrigidas. O encaminhamento em uma issue específica de manutenção deve ser realizado pela equipe.
 
 ## 6. Validação automatizada complementar
 
@@ -215,6 +336,42 @@ A execução do CI registrada em 01/12/2026, no PR #80, apresentou 265 testes da
 
 A verificação de cobertura do frontend também foi aprovada no workflow de qualidade, considerando as metas de 85% de cobertura total e 90% de cobertura da lógica de negócio.
 
-Os resultados históricos do CI são apresentados separadamente dos testes realizados localmente, evitando a duplicação da contagem de testes.
+Os resultados históricos do CI são apresentados separadamente dos testes locais, evitando a duplicação da contagem.
 
-As evidências automatizadas complementam a avaliação da qualidade do sistema, mas não substituem a execução dos testes com participantes externos, a verificação funcional nos navegadores e a medição de desempenho no ambiente de apresentação.
+## 7. Consolidação dos requisitos não funcionais
+
+| Requisito | Critério | Resultado | Avaliação |
+|---|---|---|---|
+| RNF03 | Tempo de resposta inferior a 1.500 ms | 212 ms na consulta da API | Aprovado na medição realizada |
+| RNF06 | Compatibilidade entre Chrome, Firefox e Edge | 20 de 20 verificações executadas aprovadas | Parcialmente validado |
+| RNF08 | 80% dos participantes concluem o agendamento em até dois minutos sem ajuda | Fluxo funcional aprovado pela equipe | Meta quantitativa não aferida |
+
+### Indicadores gerais de qualidade
+
+| Indicador | Resultado |
+|---|---|
+| Testes automatizados locais aprovados | 488 de 488 |
+| Taxa de aprovação dos testes automatizados | 100% |
+| Cenários manuais de compatibilidade aprovados | 20 de 20 executados |
+| Taxa de aprovação dos cenários manuais executados | 100% |
+| Navegadores avaliados | 2 |
+| Tempo de resposta da API de disponibilidade | 212 ms |
+| Falhas funcionais impeditivas identificadas | 0 |
+| Problemas identificados pela análise estática do Flutter | 0 |
+| Vulnerabilidades críticas nas dependências de produção | 0 |
+
+## 8. Conclusão
+
+A avaliação demonstrou que o TennisHub apresenta comportamento funcional satisfatório nos cenários executados, com integração entre o frontend Flutter Web, a API Node.js e o banco PostgreSQL no Neon Serverless.
+
+Os 488 testes automatizados executados localmente foram aprovados, sem falhas registradas. A análise estática do frontend também foi concluída sem problemas.
+
+Nos navegadores Google Chrome e Mozilla Firefox, as verificações manuais confirmaram o funcionamento dos fluxos públicos e administrativos, incluindo consulta de horários, agendamento, remarcação, cancelamento, autenticação, gestão de quadras e emissão de relatórios em PDF.
+
+A consulta de disponibilidade apresentou tempo de resposta de 212 ms, atendendo ao limite estabelecido de 1.500 ms na medição realizada.
+
+A auditoria de dependências não identificou vulnerabilidades altas ou críticas em produção, embora tenham sido registradas ocorrências moderadas e vulnerabilidades críticas em ferramentas de desenvolvimento, para avaliação e manutenção específicas.
+
+Os resultados fornecem evidências favoráveis de qualidade funcional, compatibilidade nos navegadores avaliados e desempenho da API. As limitações da avaliação consistem na ausência de testes específicos no Microsoft Edge, na ausência de uma avaliação cronometrada com participantes externos e na ausência de uma medição isolada da renderização visual da grade.
+
+Dessa forma, o relatório consolida os resultados efetivamente obtidos, assegurando a rastreabilidade das verificações realizadas e distinguindo os requisitos comprovados daqueles cuja validação permanece parcial.
