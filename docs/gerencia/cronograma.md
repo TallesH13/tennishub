@@ -23,7 +23,7 @@ Este documento apresenta o cronograma do TennisHub: atividades, durações, depe
 | Projeto | TennisHub – Sistema de Agendamento de Quadras de Tênis |
 | Período planejado (linha de base) | 29/09/2026 a 30/11/2026, com reserva de contingência de 01 a 04/12/2026 |
 | Período realizado | 29/09/2026 a 06/12/2026 (código de 08/11 a 04/12/2026) |
-| Prazo de entrega | 06/12/2026, via Moodle |
+| Prazo de entrega | 06/12/2026, com os documentos atualizados no repositório do GitHub |
 | Gerente de projeto | Talles Henrique Furtunato Lima |
 | Calendário | Dias úteis (sem sábados e domingos) |
 | Dedicação da equipe | 2 horas por dia útil por integrante |
@@ -75,7 +75,7 @@ O repositório e o código só começaram em 08/11/2026, quando a linha de base 
 | Ciclo 1 | 13/11 | Repositório, ferramentas do backend, modelo de dados, projetos da API e do app, CI, protótipo, login na API, camada de dados do app | 22/11 (9 issues) |
 | Ciclo 2 | 20/11 | Quadras e horários na API, consulta pública, agendamento com as regras (1 h, 2 por dia, concorrência), cancelar e remarcar na API, telas de consulta, agendamento e login | 01/12 (10 issues) |
 | Ciclo 3 | 27/11 | Painel do proprietário, relatório, tela "Minha reserva", testes de regras e concorrência, segurança, empacotamento local | 01/12 (11 issues) |
-| Ciclo 4 | 04/12 | Usabilidade e navegadores, README final, roteiro da demonstração, documento final e entrega | 06/12 |
+| Ciclo 4 | 04/12 | Usabilidade e navegadores, README final, roteiro da demonstração e documentação final no repositório | 06/12 |
 
 ## 5. Realizado
 
@@ -101,7 +101,7 @@ Datas de conclusão tiradas dos Pull Requests mesclados e das issues fechadas no
 | 1.5.2 | Usabilidade e navegadores | 17/11 | 03/12 (parcial) | +12 dias úteis | Issue #31 |
 | 1.5.3 | Correção de defeitos | 20/11 | 04/12 (ajustes finais em 06/12) | +10 dias úteis | PRs #81, #88 e correções da entrega |
 | 1.6.1 | Empacotamento local (antes: deploy) | 24/11 | 01/12 | +5 dias úteis | Issue #33 |
-| 1.6.2 | Documento final, GitHub e Moodle | 30/11 | 06/12 | +4 dias úteis | Issues #34, #35 |
+| 1.6.2 | Documentação final no GitHub (antes: PDF no Moodle) | 30/11 | 06/12 | +4 dias úteis | Issues #34, #35 |
 | — | Reserva de contingência | 01 a 04/12 | Consumida integralmente | — | — |
 
 ### Comparação visual
@@ -133,6 +133,6 @@ gantt
 - **Causa principal do atraso:** o início da implementação. O planejamento (Visão, EAP, cronograma, custos e riscos) ficou pronto no fim de outubro, e o código começou em 08/11, 26 dias depois do previsto. A ordem do caminho crítico foi mantida; o que deslocou foi o ponto de partida (risco R04).
 - **Como o prazo final foi preservado:** ciclos semanais com milestone, PRs pequenos com CI obrigatório e testes escritos junto com cada funcionalidade, em vez de uma fase de testes separada no fim. Com isso, desenvolvimento e testes andaram em paralelo nos Ciclos 2 e 3.
 - **Reserva de contingência:** os 4 dias úteis de 01 a 04/12 foram consumidos inteiros pelo Ciclo 4. Nenhum item do MVP precisou ser cortado.
-- **Mudança de atividade:** "Deploy da aplicação Web (hospedagem)" virou "Empacotamento para execução local", por decisão do grupo de manter custo zero e não depender de hospedagem na apresentação.
+- **Mudança de atividade:** "Deploy da aplicação Web (hospedagem)" virou "Empacotamento para execução local", por decisão do grupo de manter custo zero e não depender de hospedagem na apresentação. "Documento final (PDF) e envio no Moodle" virou "Documentação final no repositório do GitHub", por orientação do professor.
 - **Atividades parcialmente realizadas:** o teste de usabilidade com 5 pessoas de fora da equipe e a verificação no Edge (1.5.2) não couberam no prazo; o fluxo foi validado pela equipe em Chrome e Firefox (ver [plano de qualidade](plano-de-qualidade.md)).
 - **Lição para o próximo projeto:** começar a implementação logo depois da linha de base e acompanhar o cronograma pelo GitHub desde o primeiro dia; o atraso só ficou visível quando o primeiro marco técnico (MVP integrado, 13/11) chegou sem entregas.

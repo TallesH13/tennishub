@@ -54,7 +54,7 @@ flowchart TD
     T --> T4["1.5.4 Revisão de segurança e LGPD"]
 
     E --> E1["1.6.1 Empacotamento local e demonstração"]
-    E --> E2["1.6.2 Documento final, GitHub e Moodle"]
+    E --> E2["1.6.2 Documentação final no GitHub"]
 ```
 
 ## Estrutura em lista
@@ -88,7 +88,7 @@ flowchart TD
     - 1.5.4 Revisão de segurança e privacidade (RNF05, RNF07)
   - **1.6 Implantação e entrega**
     - 1.6.1 Empacotamento para execução local e demonstração (comando único, plano B)
-    - 1.6.2 Documento final (PDF), repositório no GitHub e envio no Moodle
+    - 1.6.2 Documentação final no repositório do GitHub (artefatos atualizados e README)
 
 ## Dicionário da EAP
 
@@ -116,7 +116,7 @@ flowchart TD
 | 1.5.3 | Correção de defeitos | Defeitos corrigidos com teste | Equipe | Nenhum defeito crítico aberto | Concluído (correções nas revisões de segurança e da entrega) |
 | 1.5.4 | Segurança e LGPD | Revisão OWASP Top 10 e dados pessoais | Tulio | Nenhum achado crítico aberto | Concluído (issue #32; [segurança](../seguranca.md)) |
 | 1.6.1 | Empacotamento local | Um comando sobe banco, migrations, dados, build e API | Tulio, Samuel | Sistema abre em um endereço só, com plano B | Concluído (issue #33; `demo.sh` e `demo.ps1`) |
-| 1.6.2 | Documento final e entrega | PDF, repositório e envio no Moodle | Mateus, equipe | Artefatos coerentes, link conferido, .zip enviado até 06/12 | Concluído nesta versão (issues #34 e #35) |
+| 1.6.2 | Documentação final | Artefatos atualizados em `docs/gerencia`, README final e repositório público | Mateus, equipe | Artefatos coerentes entre si e com o sistema entregue, link conferido em aba anônima | Concluído nesta versão (issues #34 e #35) |
 
 ## Mudanças em relação à versão 1.0
 
@@ -126,4 +126,5 @@ flowchart TD
 | 1.4.0 | Novo pacote: repositório, CI e projetos da API e do app | O desenvolvimento começou em 08/11; esse trabalho não estava explícito e virou o Ciclo 1 |
 | 1.5.4 | Novo pacote: revisão de segurança e LGPD | Necessário para comprovar RNF05 e RNF07 e tratar o risco R10 |
 | 1.6.1 | "Deploy da aplicação Web (hospedagem)" virou "Empacotamento para execução local" | Decisão do grupo de não usar hospedagem (custo zero) |
+| 1.6.2 | "Documento final (PDF) e envio no Moodle" virou "Documentação final no repositório do GitHub" | Orientação do professor: documentos atualizados no repositório |
 | Módulos complementares | Mantidos fora da EAP | Decisão no marco de 10/11 (risco R03) |

@@ -53,7 +53,7 @@ Se "amanhã" cair num sábado ou domingo, as quadras fecham às 18h e a reserva 
 | A máquina travou | Segunda máquina com o projeto instalado |
 | Nada funciona | Vídeo gravado da demonstração |
 
-## Conclusão e lições aprendidas (texto para o PDF final)
+## Conclusão e lições aprendidas (resumo)
 
 Pontos levantados a partir do histórico do repositório. O grupo confirma, corrige e completa antes de colocar no PDF.
 
@@ -81,10 +81,12 @@ Pontos levantados a partir do histórico do repositório. O grupo confirma, corr
 - Comunicação no grupo de mensagens para combinados rápidos e no GitHub como registro formal (issues, Pull Requests e premissas na issue #1).
 - Texto completo, com o que funcionou e o que o grupo faria diferente: [encerramento e lições aprendidas](gerencia/encerramento.md).
 
-## Entrega no Moodle (até 06/12/2026)
+## Entrega final (06/12/2026)
 
-- [ ] PDF final com introdução, Visão, Requisitos, EAP, Cronograma, Riscos, Qualidade, Custos, conclusão e link do GitHub, coerente com o que foi entregue.
-- [ ] Link do repositório conferido numa aba anônima (repositório público ou acesso dado ao professor).
-- [ ] `.zip` único com o PDF e o código, sem `node_modules`, `build`, `.dart_tool` nem `.env`.
-- [ ] `.zip` aberto em outra pasta para conferir se está completo.
-- [ ] Enviado no Moodle e captura da confirmação do envio guardada.
+Por orientação do professor, os documentos do projeto são entregues atualizados no repositório.
+
+- [ ] Documentos de gerência na versão final em `docs/gerencia` (Visão, EAP, cronograma, riscos, qualidade, custos e encerramento), aprovados pelo grupo.
+- [ ] README final com capturas, decisões do projeto e como rodar.
+- [ ] `develop` promovida para a `main`, com o CI verde.
+- [ ] Link do repositório conferido numa aba anônima (repositório público).
+- [ ] Issues do MVP fechadas; backlog (#36 a #42) aberto com a justificativa.
