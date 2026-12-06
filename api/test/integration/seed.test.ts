@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import type pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { ownerFromEnv, seed } from '../../src/db/seed.js';
+import { ownerFromEnv, PAST_RENTAL_DAYS, seed } from '../../src/db/seed.js';
 import { createTestPool } from '../helpers/database.js';
 import { resetData } from '../helpers/fixtures.js';
 
@@ -30,7 +30,8 @@ describe('seed', () => {
     const result = await seed(pool, owner);
 
     expect(result.courtsCreated).toBe(3);
-    expect(result.bookingsCreated).toBe(2);
+    // 2 reservas futuras e 29 locações já realizadas nos últimos 14 dias.
+    expect(result.bookingsCreated).toBe(31);
 
     const { rows } = await pool.query<{ email: string; password_hash: string }>(
       'SELECT email, password_hash FROM owners',
@@ -41,6 +42,24 @@ describe('seed', () => {
 
     const rules = await pool.query('SELECT 1 FROM availability_rules');
     expect(rules.rows).toHaveLength(3 * 7);
+  });
+
+  it('cria um histórico de locações realizadas, respeitando o limite de 2 por dia', async () => {
+    await seed(pool, owner);
+
+    const past = await pool.query<{ count: string }>(
+      `SELECT count(*) FROM bookings
+       WHERE status = 'confirmed' AND starts_at < now()
+         AND starts_at >= now() - make_interval(days => $1 + 1)`,
+      [PAST_RENTAL_DAYS],
+    );
+    expect(Number(past.rows[0]!.count)).toBe(29);
+
+    const overLimit = await pool.query(
+      `SELECT customer_phone, game_date FROM bookings
+       GROUP BY customer_phone, game_date HAVING count(*) > 2`,
+    );
+    expect(overLimit.rows).toHaveLength(0);
   });
 
   it('pode rodar de novo sem duplicar dados e atualiza a senha do proprietário', async () => {

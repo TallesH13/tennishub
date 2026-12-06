@@ -1,6 +1,6 @@
 # Requisitos — TennisHub
 
-Base: Documento de Visão, versão 6.0 (29/10/2026), com as revisões de 10/11/2026 descritas abaixo. Histórias de usuário e cenários de teste: [historias-de-usuario.md](historias-de-usuario.md).
+Base: Documento de Visão, versão 6.0 (29/10/2026), com as revisões descritas abaixo. Histórias de usuário e cenários de teste: [historias-de-usuario.md](historias-de-usuario.md).
 
 ## Revisões
 
@@ -9,8 +9,19 @@ Base: Documento de Visão, versão 6.0 (29/10/2026), com as revisões de 10/11/2
 | 29/10/2026 | 6.0 | Documento de Visão: requisitos do enunciado como RF, módulos complementares como premissa |
 | 10/11/2026 | 6.1 | Decisões do grupo: backend em Node.js + TypeScript, execução local sem hospedagem, HTTPS apenas em implantação real, premissas adicionais D01 a D14 |
 | 12/11/2026 | 6.2 | Banco de dados no Neon Serverless (plano gratuito), com PostgreSQL local para testes automatizados e plano B da apresentação; premissas D15 a D17 |
+| 03/12/2026 | 6.3 | Premissas D01, D02, D04, D05 e D12 confirmadas pelo grupo (D01 também será informada ao professor); D18 (retenção de dados pessoais, LGPD) registrada; escopo entregue: RF01 a RF10 |
+| 06/12/2026 | 7.0 | Versão final da entrega: situação de cada requisito ao fim do projeto; Documento de Visão consolidado em [gerencia/documento-de-visao.md](gerencia/documento-de-visao.md) |
 
 Os requisitos RF01 a RF10 formam o escopo desta versão (MVP): RF01 a RF03, RF05 a RF08 e RF10 vêm do enunciado do trabalho; RF04 e RF09 foram definidos pelo grupo. Os requisitos RF11 a RF17 são dos módulos complementares (premissa "Funcionalidades Definidas pelo Grupo"). Entre parênteses estão as histórias de usuário que detalham cada requisito.
+
+## Situação na entrega (06/12/2026)
+
+| Requisitos | Situação |
+|---|---|
+| RF01 a RF10 | Entregues e cobertos por testes automatizados ([testes.md](testes.md)) |
+| RNF01 a RNF07 | Atendidos (ver [plano de qualidade](gerencia/plano-de-qualidade.md)); RNF06 com 30 de 30 verificações aprovadas em Chrome, Firefox e Edge ([usabilidade](usabilidade.md)) |
+| RNF08 | Parcial: fluxo validado pela equipe; medição com pessoas de fora não realizada |
+| RF11 a RF17, RNF09 e RNF10 | Módulos complementares, fora do escopo desta versão (backlog, issues #36 a #42) |
 
 ## Requisitos funcionais — parte não gamificada (MVP)
 
@@ -77,7 +88,7 @@ Os requisitos RF01 a RF10 formam o escopo desta versão (MVP): RF01 a RF03, RF05
 
 ## Premissas adicionais da equipe
 
-Decisões da equipe para os pontos em que o Documento de Visão é omisso ou inconsistente. Usadas nas issues do projeto até serem confirmadas; D01, D02, D04 e D05 aguardam confirmação do grupo (D01 também com o professor). Versão em vigor e discussão: issue #1 do repositório.
+Decisões da equipe para os pontos em que o Documento de Visão é omisso ou inconsistente. Confirmadas pelo grupo em 03/12/2026 e implementadas no MVP; a D01 também será informada ao professor. Versão em vigor e discussão: issue #1 do repositório.
 
 | ID | Tema | Premissa |
 |---|---|---|
@@ -98,7 +109,7 @@ Decisões da equipe para os pontos em que o Documento de Visão é omisso ou inc
 | D15 | Banco de dados | Neon Serverless (plano gratuito) como banco principal; PostgreSQL local para testes automatizados e plano B da apresentação, trocando só a `DATABASE_URL`. |
 | D16 | Acesso ao banco | String de conexão só em variável de ambiente, nunca no repositório; uma branch do Neon por integrante; conexão direta nas migrations; travas de concorrência dentro de transação (`pg_advisory_xact_lock`), por causa do pooler do Neon. |
 | D17 | Primeira consulta lenta no Neon | O banco "dorme" no plano gratuito; acordá-lo antes da apresentação e das medições de desempenho (RNF03). |
-| D18 | Retenção de dados pessoais (LGPD) | Proposta: reservas guardadas por 12 meses após a data do jogo; depois, nome e telefone apagados ou anonimizados. Detalhes em [seguranca.md](seguranca.md). |
+| D18 | Retenção de dados pessoais (LGPD) | Reservas guardadas por 12 meses após a data do jogo; depois, nome e telefone apagados ou anonimizados. O protótipo não tem rotina automática de anonimização. Detalhes em [seguranca.md](seguranca.md). |
 
 ## Restrições
 
