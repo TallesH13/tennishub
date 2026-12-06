@@ -103,3 +103,12 @@ Medição do CI em 01/12/2026, no PR #80 (`npm run test:coverage`, 265 testes da
 | Desvios | 88,88% (672 de 756) | 75% |
 
 No app, a verificação "cobertura mínima" do workflow Qualidade passou na mesma execução (metas de 85% no total e 90% na lógica de negócio).
+
+### Medição da versão de entrega (06/12/2026)
+
+Rodada local com PostgreSQL 16, na versão de entrega:
+
+| Parte | Testes | Cobertura | Meta |
+|---|---|---|---|
+| API | 271 de 271 passando (31 arquivos) | 92,2% das linhas, 89,4% dos desvios, 95,6% das funções | 80% das linhas e 75% dos desvios |
+| App | 394 de 394 passando | 94,8% no total e 98,3% na lógica de negócio | 85% no total e 90% na lógica |
