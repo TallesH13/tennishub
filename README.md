@@ -35,7 +35,7 @@ Sistema web em Flutter para agendamento de quadras de tênis. Trabalho prático 
 - Entra com e-mail e senha; a sessão expira após 30 minutos sem uso (RF05).
 - Cadastra, edita e remove quadras, com valor por hora opcional (RF06).
 - Define os dias e horários de cada quadra, com data de início e bloqueios pontuais (RF07).
-- Consulta os agendamentos com filtros de período, quadra, situação e cliente (RF08).
+- Consulta os agendamentos com filtros de período, quadra e cliente (RF08).
 - Realoca ou cancela um agendamento com motivo e vê o telefone do cliente para avisá-lo (RF09).
 - Emite o relatório de locações por período, na tela e em PDF (RF10).
 
@@ -83,13 +83,12 @@ As premissas completas (D01 a D18) estão nos [requisitos](docs/requisitos.md#pr
 
 ## Escopo entregue e o que ficou para depois
 
-**Entregue:** todos os requisitos do MVP (RF01 a RF10) e os requisitos não funcionais de concorrência, desempenho, manutenibilidade, segurança e privacidade, com execução local por um comando.
+**Entregue:** todos os requisitos do MVP (RF01 a RF10) e os requisitos não funcionais de concorrência, desempenho, manutenibilidade, segurança, compatibilidade com Chrome, Firefox e Edge (30 de 30 verificações aprovadas) e privacidade, com execução local por um comando.
 
 **O que ficou para uma próxima versão.** O grupo escolheu cedo, no marco de 10/11, concentrar o semestre em entregar bem o que o enunciado pede, com as regras garantidas no banco e cobertas por testes, em vez de abrir mais frentes com menos qualidade. Os itens abaixo foram planejados, mas não couberam no prazo da disciplina, e estão documentados para continuar o produto:
 
 - **Módulos complementares** propostos pelo grupo (instrutores e aulas, controle de pagamento no local, loja, almoxarifado e gamificação), no backlog das issues #36 a #42.
 - **Teste de usabilidade com 5 pessoas de fora da equipe** (RNF08): o roteiro está pronto em [docs/usabilidade.md](docs/usabilidade.md) e o fluxo foi validado pela equipe.
-- **Teste no Microsoft Edge** (RNF06): Chrome e Firefox foram validados.
 - **Notificação automática**, **implantação com HTTPS** e **rotina de anonimização de dados**: descritas como próximos passos no [encerramento](docs/gerencia/encerramento.md#6-limitações-e-próximos-passos).
 
 ## Qualidade em números
@@ -121,6 +120,7 @@ Cada cenário das histórias de usuário está ligado ao seu teste em [docs/test
 | RNF01 Concorrência | #16, #30 | `concurrency.test.ts`, `schema.test.ts` |
 | RNF03 Tempo da grade | #13, #33 | `availability.test.ts`, passo 6 do `demo` |
 | RNF05 e RNF07 Segurança e privacidade | #32 | `access.test.ts`, `security.test.ts` |
+| RNF06 Navegadores | #31 | Checklist manual em [docs/usabilidade.md](docs/usabilidade.md): 30 de 30 aprovados em Chrome, Firefox e Edge |
 
 ## Arquitetura
 
@@ -154,22 +154,95 @@ Um comando sobe tudo em um endereço só: a API serve o app já compilado.
 
 ### Pré-requisitos
 
-- **Node.js 24** e npm
-- **Flutter** (canal stable) e **Google Chrome**
-- **Banco:** uma conta gratuita no Neon **ou** um PostgreSQL 16 instalado na máquina
+| Ferramenta | Versão | Para quê |
+|---|---|---|
+| Git | qualquer recente | Clonar o repositório |
+| Node.js e npm | 24 | API |
+| Flutter (canal stable) | 3.50 ou mais recente (Dart 3.14) | Gerar o app web |
+| Google Chrome | atual | Usar o sistema (Firefox e Edge também servem) |
+| Banco | Neon (conta gratuita) **ou** PostgreSQL 16 | Dados do sistema |
+
+Os testes automatizados da API precisam de um banco de testes: PostgreSQL local ou um banco `_test` no Neon.
+
+O CI e os testes do grupo usam o PostgreSQL 16. No Windows, o comando abaixo instala a 16; no Linux, o `apt` instala a versão padrão da distribuição (se houver o pacote `postgresql-16`, prefira-o).
+
+### 0. Instalar as ferramentas
+
+Se já tiver tudo, confira as versões e pule para o passo 1:
+
+```bash
+git --version && node --version && flutter --version && psql --version
+```
+
+#### Linux (Ubuntu ou Debian)
+
+```bash
+# Git e PostgreSQL
+sudo apt update
+sudo apt install -y git curl unzip postgresql
+
+# Node.js 24, pelo fnm (gerenciador de versões do Node)
+curl -fsSL https://fnm.vercel.app/install | bash
+source ~/.bashrc
+fnm install 24 && fnm default 24
+
+# Flutter
+sudo snap install flutter --classic
+flutter --version
+```
+
+Instale o Google Chrome pelo pacote `.deb` do site oficial (https://www.google.com/chrome/).
+
+Para usar o PostgreSQL local, defina a senha do usuário `postgres` e crie os bancos do sistema e dos testes:
+
+```bash
+sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
+createdb -h localhost -U postgres tennishub        # senha: postgres
+createdb -h localhost -U postgres tennishub_test
+```
+
+#### Windows (PowerShell)
+
+```powershell
+winget install --id Git.Git -e
+winget install --id Schniz.fnm -e
+winget install --id Google.Chrome -e
+winget install --id PostgreSQL.PostgreSQL.16 -e   # só para o banco local
+```
+
+Feche e abra o PowerShell. Depois, ative o fnm e instale o Node.js 24:
+
+```powershell
+if (-not (Test-Path $PROFILE)) { New-Item $PROFILE -Force }
+Add-Content $PROFILE 'fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression'
+. $PROFILE
+fnm install 24; fnm default 24
+```
+
+Flutter: baixe o `.zip` do canal stable na página de instalação manual (https://docs.flutter.dev/install/manual), extraia em `%USERPROFILE%\dev\flutter` (evite `Arquivos de Programas`) e adicione `%USERPROFILE%\dev\flutter\bin` à variável de ambiente `Path`. Abra um PowerShell novo e confira com `flutter --version`.
+
+Para usar o PostgreSQL local, crie os bancos (use a senha definida na instalação do PostgreSQL):
+
+```powershell
+& "C:\Program Files\PostgreSQL\16\bin\createdb.exe" -U postgres tennishub
+& "C:\Program Files\PostgreSQL\16\bin\createdb.exe" -U postgres tennishub_test
+```
+
+Se o PowerShell bloquear scripts, rode antes `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
 ### 1. Configurar (primeira vez)
 
 ```bash
 git clone https://github.com/TallesH13/tennishub.git
 cd tennishub
-cp api/.env.example api/.env
+cp api/.env.example api/.env       # no Windows: Copy-Item api\.env.example api\.env
 ```
 
 Preencha o `api/.env`:
 
 - **Banco no Neon:** `DATABASE_URL` (conexão com pooler) e `DATABASE_URL_DIRECT` (conexão direta), copiadas do painel do Neon ([detalhes](api/README.md#conectando-ao-neon)).
-- **Ou banco local:** crie o banco (`createdb tennishub`) e use `DATABASE_URL=postgres://usuario:senha@localhost:5432/tennishub`, deixando `DATABASE_URL_DIRECT` vazia.
+- **Ou banco local:** `DATABASE_URL=postgres://postgres:postgres@localhost:5432/tennishub`, com a `DATABASE_URL_DIRECT` vazia (troque `postgres:postgres` pelo usuário e pela senha da sua instalação).
+- `TEST_DATABASE_URL`: banco usado pelo `npm test`, com nome terminado em `_test` (no local: `postgres://postgres:postgres@localhost:5432/tennishub_test`). Os testes apagam e recriam as tabelas dele.
 - `SESSION_SECRET`: gere com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
 - `OWNER_NAME`, `OWNER_EMAIL` e `OWNER_PASSWORD` (mínimo de 8 caracteres): o login do proprietário.
 
@@ -197,12 +270,6 @@ Abra **http://127.0.0.1:3000** no Chrome. O painel do proprietário fica em **ht
 | `--skip-build` | Usa o `app/build/web` que já existe, sem recompilar |
 
 Se o Windows bloquear o script: `powershell -ExecutionPolicy Bypass -File .\demo.ps1`.
-
-### Plano B da apresentação
-
-- **Sem internet ou com o Neon fora:** troque a `DATABASE_URL` pelo PostgreSQL local e rode `./demo.sh --reset --skip-build`.
-- **Sem Flutter na máquina:** gere o build em outra máquina, copie a pasta `app/build/web` e rode com `--skip-build`.
-- **Problema na máquina:** segunda máquina com o projeto instalado e vídeo gravado da demonstração.
 
 ### Comandos avulsos (na pasta `api`)
 

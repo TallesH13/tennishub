@@ -72,7 +72,7 @@ R11 a R13 entraram no replanejamento de 10 a 12/11, com a execução local e o b
 | R12 | Versões fixadas e documentadas; CI como referência | Ajustar a máquina que divergir | Tulio | Diferença de quebra de linha entre Windows e Linux fez o formatador acusar arquivos só no Windows; ajustado. O CI serviu de referência comum. |
 | R13 | Acordar o banco antes de apresentar e medir a primeira consulta | Usar o PostgreSQL local | Samuel | O passo 1 do `demo` acorda o Neon e o passo 6 mede a grade: 212 ms no Neon (primeira consulta de 1.487 ms, dentro do limite). |
 | R14 | Auditoria de dependências em todo PR e Dependabot semanal | Atualizar ou fixar a dependência no mesmo dia | Samuel | Alerta crítico no `cross-spawn`, barrado pela verificação automática e corrigido em 01/12. Restam alertas moderados só em ferramentas de migração e de teste, sem impacto em produção. |
-| R15 | Ciclos semanais, PRs pequenos e roteiros de teste prontos | Reduzir o teste de usabilidade ao mínimo e registrar a limitação | Talles | A maior parte das entregas se concentrou entre 26/11 e 01/12. O teste cronometrado com 5 pessoas de fora e o teste no Edge não couberam no prazo; a limitação está registrada no [plano de qualidade](plano-de-qualidade.md). |
+| R15 | Ciclos semanais, PRs pequenos e roteiros de teste prontos | Reduzir o teste de usabilidade ao mínimo e registrar a limitação | Talles | A maior parte das entregas se concentrou entre 26/11 e 01/12. O teste no Edge foi feito no último dia (06/12); o teste cronometrado com 5 pessoas de fora não coube no prazo, e a limitação está registrada no [plano de qualidade](plano-de-qualidade.md). |
 
 ## 5. Reservas
 

@@ -25,7 +25,7 @@ O grupo produziu os artefatos de planejamento ([Documento de Visão](documento-d
 | Escopo | MVP (RF01 a RF10); módulos complementares só com solicitação de mudança | MVP completo; módulos complementares mantidos no backlog (decisão de 10/11) |
 | Prazo | Desenvolvimento de 13/10 a 13/11; trabalho pronto em 01/12; reserva de 01 a 04/12 | Código de 08/11 a 04/12, em 4 ciclos; reserva consumida; entrega em 06/12 |
 | Custo | R$ 20.480 em atividades + R$ 2.048 de contingência; infraestrutura de custo zero | Nenhum gasto em dinheiro; valor agregado de 99,5% do planejado; horas reais não apontadas |
-| Qualidade | Metas de testes, cobertura, desempenho, segurança, navegadores e usabilidade | Metas atingidas, exceto Edge (não testado) e medição de usabilidade com pessoas de fora (não realizada) |
+| Qualidade | Metas de testes, cobertura, desempenho, segurança, navegadores e usabilidade | Metas atingidas, inclusive Chrome, Firefox e Edge (30 de 30); só a medição de usabilidade com pessoas de fora não foi realizada |
 
 ## 4. Lições aprendidas
 
@@ -61,7 +61,6 @@ O protótipo entrega o que o enunciado pede, com qualidade medida. O prazo do se
 |---|---|---|
 | Módulos complementares (instrutores, controle de pagamento, loja, almoxarifado, gamificação) | Fora do escopo desta versão | Backlog nas issues #36 a #42, a entrar por solicitação de mudança, com atualização do cronograma e dos custos |
 | Teste de usabilidade com 5 pessoas de fora da equipe (RNF08) | Roteiro pronto; fluxo validado pela equipe | Aplicar o roteiro de `docs/usabilidade.md` e registrar os tempos |
-| Teste no Microsoft Edge (RNF06) | Chrome e Firefox validados | Executar o checklist de navegadores no Edge |
 | Notificação automática ao cliente | Aviso por telefone (D05) | Envio por e-mail, WhatsApp ou SMS, como prevê o RNF02 para os módulos complementares |
 | Implantação real com HTTPS | Execução local em HTTP | Hospedar com certificado TLS quando houver orçamento |
 | Rotina de anonimização dos dados (D18) | Política descrita | Tarefa agendada para anonimizar reservas com mais de 12 meses |

@@ -92,6 +92,8 @@ flowchart TD
 
 ## Dicionário da EAP
 
+A coluna "Responsável" é a do planejamento. A coluna "Situação na entrega" registra quem executou cada issue e o Pull Request mesclado no GitHub.
+
 | Código | Pacote de trabalho | Entrega | Responsável | Critério de aceitação | Situação na entrega (evidência) |
 |---|---|---|---|---|---|
 | 1.1.1 | EAP e dicionário | Este documento | Tulio, Talles | Todos os pacotes com entrega, responsável e critério | Concluído ([eap.md](eap.md)) |
@@ -101,21 +103,21 @@ flowchart TD
 | 1.1.5 | Plano de qualidade | Critérios e métricas do projeto e do produto | Talles | Métricas verificáveis e medidas | Concluído ([plano-de-qualidade.md](plano-de-qualidade.md)) |
 | 1.1.6 | Marcos e controle | Linha de base, decisão sobre módulos complementares, ciclos e issues | Talles | Decisões registradas | Concluído (decisão de 10/11: módulos fora do escopo; 4 ciclos no GitHub; premissas na issue #1) |
 | 1.2.1–1.2.3 | Visão e requisitos | Documento de Visão, requisitos, histórias e cenários | Equipe | Requisitos do enunciado cobertos e premissas declaradas | Concluído ([Visão 7.0](documento-de-visao.md), [requisitos](../requisitos.md), [histórias](../historias-de-usuario.md)) |
-| 1.3.1 | Modelo de dados e arquitetura | Migrations do PostgreSQL e arquitetura da API | Samuel | Regras críticas garantidas no banco (índice único, 1 hora, dia do jogo) | Concluído (issue #5, PR #53; [modelo de dados](../modelo-de-dados.md)) |
-| 1.3.2 | Fluxos e wireframes | Fluxos das telas do cliente e do proprietário | Lucas | Fluxos cobrindo RF01 a RF10 | Concluído (issue #9) |
-| 1.3.3 | Protótipo | Protótipo de alta fidelidade | Mateus, Lucas | Telas e estados (vazio, carregando, erro) de todo o MVP | Concluído (PR #56; [protótipo](../prototipo.md)) |
-| 1.4.0 | Infraestrutura | Repositório protegido, CI, projetos da API e do app | Tulio, Mateus | CI obrigatório verde antes de cada merge | Concluído (issues #3, #4, #6, #7, #8, #21) |
-| 1.4.1 | Área do cliente | Consulta, reserva, confirmação com código e "Minha reserva" | Lucas | Cenários HU04 e HU05 passando | Concluído (issues #22, #23, #24) |
-| 1.4.2 | Painel do proprietário | Login, quadras, horários, agendamentos e realocação | Mateus | Cenários HU01, HU09, HU10 e HU18 passando | Concluído (issues #25 a #28) |
-| 1.4.3 | Núcleo de agendamento | Reserva de 1 hora, limite de 2 por dia, concorrência, cancelar e remarcar | Samuel | Nenhuma reserva duplicada sob pedidos simultâneos | Concluído (issues #13 a #17) |
-| 1.4.4 | API do proprietário | Login, quadras, horários, consulta e realocação | Tulio | Rotas do proprietário respondem 401 sem login | Concluído (issues #10, #11, #12, #18, #19) |
-| 1.4.5 | Relatório de locações | Relatório por período, cliente e quadra, em tela e PDF | Talles | Só locações realizadas, totais por quadra, PDF com o mesmo filtro | Concluído (issues #20 e #29) |
-| 1.4.6 | Integração | App consumindo a API real | Mateus, Samuel, Tulio, Talles | Fluxo completo de ponta a ponta | Concluído (camada de dados #21; teste `e2e.test.ts`) |
-| 1.5.1 | Testes automatizados | Testes de unidade, integração e concorrência | Talles, Samuel | Cada cenário do MVP com teste; cobertura mínima atingida | Concluído (issue #30; [testes](../testes.md)) |
-| 1.5.2 | Usabilidade e navegadores | Roteiro e resultados | Lucas, Talles | 80% concluem em 2 minutos; Chrome, Firefox e Edge | Parcial (issue #31; Edge e medição com 5 pessoas não feitos; [usabilidade](../usabilidade.md)) |
-| 1.5.3 | Correção de defeitos | Defeitos corrigidos com teste | Equipe | Nenhum defeito crítico aberto | Concluído (correções nas revisões de segurança e da entrega) |
-| 1.5.4 | Segurança e LGPD | Revisão OWASP Top 10 e dados pessoais | Tulio | Nenhum achado crítico aberto | Concluído (issue #32; [segurança](../seguranca.md)) |
-| 1.6.1 | Empacotamento local | Um comando sobe banco, migrations, dados, build e API | Tulio, Samuel | Sistema abre em um endereço só, com plano B | Concluído (issue #33; `demo.sh` e `demo.ps1`) |
+| 1.3.1 | Modelo de dados e arquitetura | Migrations do PostgreSQL e arquitetura da API | Samuel | Regras críticas garantidas no banco (índice único, 1 hora, dia do jogo) | Concluído (issue #5: Samuel, PR #53, aberto pelo Tulio; [modelo de dados](../modelo-de-dados.md)) |
+| 1.3.2 | Fluxos e wireframes | Fluxos das telas do cliente e do proprietário | Lucas | Fluxos cobrindo RF01 a RF10 | Concluído (issue #9: Mateus e Lucas, PR #56) |
+| 1.3.3 | Protótipo | Protótipo de alta fidelidade | Mateus, Lucas | Telas e estados (vazio, carregando, erro) de todo o MVP | Concluído (issue #9: Mateus, PR #56; [protótipo](../prototipo.md)) |
+| 1.4.0 | Infraestrutura | Repositório protegido, CI, projetos da API e do app | Tulio, Mateus | CI obrigatório verde antes de cada merge | Concluído (Tulio: #3; #4, PR #45; #8, PR #54. Mateus: #6, PR #46; #21, PR #57. Samuel: #7, junto do PR #53) |
+| 1.4.1 | Área do cliente | Consulta, reserva, confirmação com código e "Minha reserva" | Lucas | Cenários HU04 e HU05 passando | Concluído (Lucas: #22, PR #71, e #23, PR #72; Samuel: #24, PR #79) |
+| 1.4.2 | Painel do proprietário | Login, quadras, horários, agendamentos e realocação | Mateus | Cenários HU01, HU09, HU10 e HU18 passando | Concluído (Mateus: #25, PR #70; #26, PR #73; #27 e #28, PR #77) |
+| 1.4.3 | Núcleo de agendamento | Reserva de 1 hora, limite de 2 por dia, concorrência, cancelar e remarcar | Samuel | Nenhuma reserva duplicada sob pedidos simultâneos | Concluído (Samuel: #13 a #17, PRs #65 a #69) |
+| 1.4.4 | API do proprietário | Login, quadras, horários, consulta e realocação | Tulio | Rotas do proprietário respondem 401 sem login | Concluído (Tulio: #10, PR #55; #11, PR #63; #12, PR #64. Samuel: #18, PR #75; #19, PR #74) |
+| 1.4.5 | Relatório de locações | Relatório por período, cliente e quadra, em tela e PDF | Talles | Só locações realizadas, totais por quadra, PDF com o mesmo filtro | Concluído (Samuel: #20, API e PDF, PR #76; Talles: #29, tela, PR #51) |
+| 1.4.6 | Integração | App consumindo a API real | Mateus, Samuel, Tulio, Talles | Fluxo completo de ponta a ponta | Concluído (Mateus: camada de dados, #21, PR #57; Samuel: teste de ponta a ponta `e2e.test.ts`, PR #80) |
+| 1.5.1 | Testes automatizados | Testes de unidade, integração e concorrência | Talles, Samuel | Cada cenário do MVP com teste; cobertura mínima atingida | Concluído (issue #30: Samuel, PR #80; [testes](../testes.md)) |
+| 1.5.2 | Usabilidade e navegadores | Roteiro e resultados | Lucas, Talles | 80% concluem em 2 minutos; Chrome, Firefox e Edge | Parcial (issue #31, Lucas, PRs #86 e #89): Chrome, Firefox e Edge com 30 de 30 verificações aprovadas; medição com 5 pessoas de fora não feita ([usabilidade](../usabilidade.md)) |
+| 1.5.3 | Correção de defeitos | Defeitos corrigidos com teste | Equipe | Nenhum defeito crítico aberto | Concluído (Samuel: revisão de segurança, PR #81; Talles: PR #88 e correção dos dados de exemplo) |
+| 1.5.4 | Segurança e LGPD | Revisão OWASP Top 10 e dados pessoais | Tulio | Nenhum achado crítico aberto | Concluído (issue #32: Samuel, PR #81; [segurança](../seguranca.md)) |
+| 1.6.1 | Empacotamento local | Um comando sobe banco, migrations, dados, build e API | Tulio, Samuel | Sistema abre em um endereço só, com plano B | Concluído (issue #33: Samuel, PR #78; `demo.sh` e `demo.ps1`) |
 | 1.6.2 | Documentação final | Artefatos atualizados em `docs/gerencia`, README final e repositório público | Mateus, equipe | Artefatos coerentes entre si e com o sistema entregue, link conferido em aba anônima | Concluído nesta versão (issues #34 e #35) |
 
 ## Mudanças em relação à versão 1.0

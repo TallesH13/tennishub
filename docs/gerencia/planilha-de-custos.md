@@ -67,7 +67,7 @@ Leitura na época: projeto em alerta, com custo acima do valor entregue (CPI 0,9
 | Item | Planejado | Realizado |
 |---|---|---|
 | Atividades de recursos humanos (gestão, design, backend, frontend) | R$ 18.460,00 | Entregues |
-| Testes e qualidade | R$ 1.920,00 | Entregues em parte: 665 testes automatizados; teste no Edge e medição de usabilidade com pessoas de fora não realizados |
+| Testes e qualidade | R$ 1.920,00 | Entregues em parte: 665 testes automatizados e checklist de navegadores (30 de 30); medição de usabilidade com pessoas de fora não realizada |
 | Teste com 5 usuários (ajuda de custo) | R$ 100,00 | Não realizado (valor não gasto) |
 | Ferramentas, infraestrutura e equipamentos | R$ 0,00 | R$ 0,00 |
 | **Valor agregado no encerramento (EV)** | — | **R$ 20.380,00 (99,5% do BAC de R$ 20.480,00)** |

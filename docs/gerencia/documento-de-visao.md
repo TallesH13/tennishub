@@ -94,7 +94,7 @@ O projeto é distribuído sob a licença MIT, que permite uso educacional e de e
 
 ### 3.5 Situação do escopo na entrega
 
-Os requisitos funcionais RF01 a RF10 foram implementados, testados e estão disponíveis no protótipo. Os requisitos não funcionais do MVP foram atendidos, com duas verificações parciais registradas no [plano de qualidade](plano-de-qualidade.md) (RNF06 sem o teste no Edge e RNF08 sem a medição com pessoas de fora da equipe). Os módulos complementares (RF11 a RF17) seguem no backlog do repositório (issues #36 a #42), como previa a premissa "Funcionalidades definidas pelo grupo".
+Os requisitos funcionais RF01 a RF10 foram implementados, testados e estão disponíveis no protótipo. Os requisitos não funcionais do MVP foram atendidos, inclusive a compatibilidade com Chrome, Firefox e Edge (RNF06, 30 de 30 verificações aprovadas). Ficou parcial só a medição de usabilidade com pessoas de fora da equipe (RNF08), registrada no [plano de qualidade](plano-de-qualidade.md). Os módulos complementares (RF11 a RF17) seguem no backlog do repositório (issues #36 a #42), como previa a premissa "Funcionalidades definidas pelo grupo".
 
 ## 4. Requisitos funcionais
 
@@ -133,7 +133,7 @@ As histórias 01, 04, 05, 09, 10, 11 e 18 fazem parte do MVP; as demais pertence
 | RNF03 | Grade de horários responde em menos de 1,5 s | Atendido: 212 ms com o Neon e menos de 10 ms com o PostgreSQL local |
 | RNF04 | Código organizado e documentado | Atendido: camadas por funcionalidade, lint, CI e documentação técnica |
 | RNF05 | Senha com hash, segredos fora do repositório, HTTPS em implantação real | Atendido: bcrypt, verificação de segredos em todo PR; HTTP só em `localhost` |
-| RNF06 | Funciona em Chrome, Firefox e Edge atuais | Parcial: Chrome e Firefox validados; Edge não testado |
+| RNF06 | Funciona em Chrome, Firefox e Edge atuais | Atendido: 30 de 30 verificações aprovadas nos três navegadores ([usabilidade](../usabilidade.md)) |
 | RNF07 | Nome e telefone visíveis só ao proprietário (LGPD) | Atendido: teste automático das rotas públicas e revisão de segurança |
 | RNF08 | Cliente sem treinamento agenda em até 2 minutos | Parcial: fluxo validado pela equipe; medição com 5 pessoas de fora não realizada |
 | RNF09 e RNF10 | Desempenho e segurança dos módulos gamificados | Fora do escopo (módulos complementares) |

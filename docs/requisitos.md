@@ -19,8 +19,7 @@ Os requisitos RF01 a RF10 formam o escopo desta versão (MVP): RF01 a RF03, RF05
 | Requisitos | Situação |
 |---|---|
 | RF01 a RF10 | Entregues e cobertos por testes automatizados ([testes.md](testes.md)) |
-| RNF01 a RNF05 e RNF07 | Atendidos (ver [plano de qualidade](gerencia/plano-de-qualidade.md)) |
-| RNF06 | Parcial: validado em Chrome e Firefox; Edge não testado |
+| RNF01 a RNF07 | Atendidos (ver [plano de qualidade](gerencia/plano-de-qualidade.md)); RNF06 com 30 de 30 verificações aprovadas em Chrome, Firefox e Edge ([usabilidade](usabilidade.md)) |
 | RNF08 | Parcial: fluxo validado pela equipe; medição com pessoas de fora não realizada |
 | RF11 a RF17, RNF09 e RNF10 | Módulos complementares, fora do escopo desta versão (backlog, issues #36 a #42) |
 

@@ -76,7 +76,7 @@ Medições de 06/12/2026 na versão de entrega, com PostgreSQL local, e no CI do
 | Vulnerabilidades altas ou críticas em produção | 0 | 0 | Atendido |
 | Rotas do proprietário sem login | Todas 401 | Todas 401 | Atendido |
 | Dados pessoais em rotas públicas | 0 | 0 | Atendido |
-| Navegadores (RNF06) | Chrome, Firefox e Edge | Chrome e Firefox: 20 de 20 verificações aprovadas; Edge não testado | Parcial |
+| Navegadores (RNF06) | Chrome, Firefox e Edge | 30 de 30 verificações aprovadas (10 funcionalidades em cada navegador) | Atendido |
 | Usabilidade (RNF08) | 80% em até 2 minutos | Fluxo validado pela equipe; medição com 5 pessoas de fora não realizada | Parcial |
 
 ## 7. Não conformidades e ações
@@ -87,7 +87,7 @@ Medições de 06/12/2026 na versão de entrega, com PostgreSQL local, e no CI do
 | Dependência com alerta crítico (`cross-spawn`) | Auditoria automática | Corrigida no mesmo dia (01/12) |
 | Arquivo de saída de teste versionado por engano (`app/saida.txt`) | Revisão do repositório | Removido (PR #88) |
 | Relatório de locações vazio nos dados de demonstração (só havia reservas futuras) | Revisão da entrega | Dados de exemplo passaram a incluir locações já realizadas, com teste |
-| Edge não testado (RNF06) | Teste de navegadores (#31) | Registrada como limitação; o Edge usa o mesmo motor do Chrome, mas a verificação específica fica como próximo passo |
+| Edge ainda não testado em 03/12 (RNF06) | Teste de navegadores (#31) | Corrigida: checklist completo executado no Edge em 06/12 (PR #89), 10 de 10 aprovados |
 | Usabilidade sem medição com pessoas de fora (RNF08) | Teste de usabilidade (#31) | Registrada como limitação; roteiro pronto em `docs/usabilidade.md` para aplicar em uma próxima versão |
 | Alertas moderados em ferramentas de migração e de teste | Auditoria de dependências | Sem impacto em produção; atualização das ferramentas de desenvolvimento fica para uma próxima versão |
 
@@ -103,4 +103,4 @@ Medições de 06/12/2026 na versão de entrega, com PostgreSQL local, e no CI do
 
 ## 9. Conclusão
 
-O produto atende aos critérios de corretude, integridade, desempenho, segurança e privacidade com folga em relação às metas. As duas verificações que ficaram parciais (Edge e medição de usabilidade com pessoas de fora) estão ligadas ao risco R15 (entregas acumuladas no fim do prazo) e não a defeitos encontrados: não houve falha funcional impeditiva nos cenários executados.
+O produto atende aos critérios de corretude, integridade, desempenho, compatibilidade, segurança e privacidade com folga em relação às metas. A única verificação que ficou parcial (medição de usabilidade com pessoas de fora) está ligada ao risco R15 (entregas acumuladas no fim do prazo) e não a defeitos encontrados: não houve falha funcional impeditiva nos cenários executados.

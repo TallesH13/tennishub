@@ -28,9 +28,11 @@ Este documento apresenta o cronograma do TennisHub: atividades, durações, depe
 | Calendário | Dias úteis (sem sábados e domingos) |
 | Dedicação da equipe | 2 horas por dia útil por integrante |
 | Ferramentas | GanttProject (linha de base) e GitHub (issues por ciclo, milestones e Pull Requests) para o acompanhamento |
-| Caminho crítico | Documento de Visão → Fluxos e wireframes → Protótipo → Telas do cliente e do proprietário → Integração → Testes → Correção de defeitos → Empacotamento local → Documento final |
+| Caminho crítico | Documento de Visão → Fluxos e wireframes → Protótipo → Telas do cliente e do proprietário → Integração → Testes → Correção de defeitos → Empacotamento local → Documentação final |
 
 ## 3. Linha de base (versão 2.0)
+
+Plano aprovado em 29/10/2026, mantido aqui sem alterações para servir de comparação com o realizado. Por isso ainda aparecem atividades que mudaram depois: a 1.6.1 (deploy com hospedagem) foi trocada por empacotamento para execução local, porque o grupo decidiu não usar hospedagem, e a 1.6.2 (PDF no Moodle) foi trocada por documentação final no repositório, por orientação do professor. As atividades marcadas com * foram substituídas; o que de fato foi feito está nas seções 5 e 6.
 
 Durações em dias úteis. "Depende de" indica o número das atividades que precisam terminar antes.
 
@@ -61,8 +63,8 @@ Durações em dias úteis. "Depende de" indica o número das atividades que prec
 | 31 | 1.5.1 Testes unitários e de concorrência | 13/11 | 17/11 | 3 | 28 | Talles (com Samuel) |
 | 32 | 1.5.2 Teste de usabilidade Desktop (RNF08) | 13/11 | 17/11 | 3 | 28 | Lucas (com Talles) |
 | 33 | 1.5.3 Correção de defeitos | 18/11 | 20/11 | 3 | 31, 32 | Samuel (equipe) |
-| 35 | 1.6.1 Deploy da aplicação Web (hospedagem) | 24/11 | 24/11 | 1 | 33 (+1 d) | Tulio (com Samuel) |
-| 36 | 1.6.2 Documento final (PDF), GitHub e envio no Moodle | 25/11 | 30/11 | 4 | 35 | Mateus (equipe) |
+| 35 | 1.6.1 Deploy da aplicação Web (hospedagem)* | 24/11 | 24/11 | 1 | 33 (+1 d) | Tulio (com Samuel) |
+| 36 | 1.6.2 Documento final (PDF), GitHub e envio no Moodle* | 25/11 | 30/11 | 4 | 35 | Mateus (equipe) |
 | 37 | Marco: trabalho pronto para envio | 01/12 | 01/12 | 0 | 36 | — |
 | 38 | Reserva de contingência de cronograma | 01/12 | 04/12 | 4 | 36 | — |
 
@@ -98,7 +100,7 @@ Datas de conclusão tiradas dos Pull Requests mesclados e das issues fechadas no
 | — | Marco: MVP integrado | 13/11 | 01/12 | +12 dias úteis | — |
 | 1.5.1 | Testes automatizados | 17/11 | 01/12 | +10 dias úteis | Issue #30 |
 | 1.5.4 | Revisão de segurança e LGPD | — (não previsto) | 01/12 | Novo pacote | Issue #32 |
-| 1.5.2 | Usabilidade e navegadores | 17/11 | 03/12 (parcial) | +12 dias úteis | Issue #31 |
+| 1.5.2 | Usabilidade e navegadores | 17/11 | 06/12 (parcial: navegadores concluídos, medição de usabilidade não feita) | +13 dias úteis | Issue #31, PRs #86 e #89 |
 | 1.5.3 | Correção de defeitos | 20/11 | 04/12 (ajustes finais em 06/12) | +10 dias úteis | PRs #81, #88 e correções da entrega |
 | 1.6.1 | Empacotamento local (antes: deploy) | 24/11 | 01/12 | +5 dias úteis | Issue #33 |
 | 1.6.2 | Documentação final no GitHub (antes: PDF no Moodle) | 30/11 | 06/12 | +4 dias úteis | Issues #34, #35 |
@@ -134,5 +136,5 @@ gantt
 - **Como o prazo final foi preservado:** ciclos semanais com milestone, PRs pequenos com CI obrigatório e testes escritos junto com cada funcionalidade, em vez de uma fase de testes separada no fim. Com isso, desenvolvimento e testes andaram em paralelo nos Ciclos 2 e 3.
 - **Reserva de contingência:** os 4 dias úteis de 01 a 04/12 foram consumidos inteiros pelo Ciclo 4. Nenhum item do MVP precisou ser cortado.
 - **Mudança de atividade:** "Deploy da aplicação Web (hospedagem)" virou "Empacotamento para execução local", por decisão do grupo de manter custo zero e não depender de hospedagem na apresentação. "Documento final (PDF) e envio no Moodle" virou "Documentação final no repositório do GitHub", por orientação do professor.
-- **Atividades parcialmente realizadas:** o teste de usabilidade com 5 pessoas de fora da equipe e a verificação no Edge (1.5.2) não couberam no prazo; o fluxo foi validado pela equipe em Chrome e Firefox (ver [plano de qualidade](plano-de-qualidade.md)).
+- **Atividades parcialmente realizadas:** o teste de usabilidade com 5 pessoas de fora da equipe (1.5.2) não coube no prazo; o fluxo foi validado pela equipe, e a verificação de navegadores terminou em 06/12 com 30 de 30 itens aprovados em Chrome, Firefox e Edge (ver [plano de qualidade](plano-de-qualidade.md)).
 - **Lição para o próximo projeto:** começar a implementação logo depois da linha de base e acompanhar o cronograma pelo GitHub desde o primeiro dia; o atraso só ficou visível quando o primeiro marco técnico (MVP integrado, 13/11) chegou sem entregas.
