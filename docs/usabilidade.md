@@ -4,7 +4,7 @@ Relatório de validação da #31 (RNF06, RNF08, RNF03), contemplando a avaliaç�
 
 ## 1. Ambiente de validação
 
-As verificações foram realizadas em 02/12/2026, considerando a revisão `2e98494` do sistema.
+As verificações foram realizadas em 02/12/2026 e 06/12/2026, considerando as revisões `2e98494` e `ef13e0b` do sistema, respectivamente.
 
 | Informação | Valor |
 |---|---|
@@ -20,7 +20,7 @@ As verificações foram realizadas em 02/12/2026, considerando a revisão `2e984
 | Modo de execução | Flutter Web Release integrado à API HTTP |
 | Endereço da aplicação | `http://127.0.0.1:3000` |
 
-O sistema foi inicializado utilizando o procedimento de demonstração implementado na #33.
+O sistema foi inicializado na avaliação de 02/12/2026 utilizando o procedimento de demonstração implementado na #33.
 
 ```bash
 nvm use 24
@@ -41,7 +41,7 @@ nvm use 24
 
 Todas as etapas necessárias para a inicialização do sistema foram executadas com sucesso.
 
-A configuração utilizou um banco independente para evitar interferências nos dados dos demais integrantes da equipe. As credenciais foram armazenadas exclusivamente no arquivo local `.env`, protegido pelo `.gitignore`.
+A configuração utilizou um banco independente para evitar interferências nos dados dos demais integrantes da equipe. As credenciais foram mantidas no arquivo local `.env`, protegido pelo `.gitignore`.
 
 ## 2. Teste de usabilidade (RNF08)
 
@@ -62,6 +62,7 @@ A tarefa apresentada ao participante é:
 - Registrar dificuldades, erros, solicitações de ajuda ou desistências.
 - Utilizar exclusivamente dados fictícios.
 - Restaurar a disponibilidade do horário antes do próximo participante.
+- Registrar os problemas identificados em issues específicas.
 
 O critério de aprovação individual consiste em concluir corretamente o agendamento para a data e o horário solicitados, recebendo o código de confirmação em até 120 segundos e sem auxílio.
 
@@ -85,7 +86,7 @@ Durante os testes manuais realizados pela equipe, o fluxo público de agendament
 | Remarcação da reserva | Aprovado |
 | Cancelamento da reserva | Aprovado |
 
-O cenário de referência consistiu no agendamento da Quadra 3 (rápida), em 03/12/2026, das 19h às 20h. Posteriormente, a reserva foi remarcada para as 16h do mesmo dia, preservando seu código original, e cancelada com sucesso.
+O cenário inicial de referência consistiu no agendamento da Quadra 3 (rápida), em 03/12/2026, das 19h às 20h. Posteriormente, a reserva foi remarcada para as 16h do mesmo dia, preservando seu código original, e cancelada com sucesso.
 
 O sistema apresentou mensagens de confirmação e orientação ao usuário durante as operações.
 
@@ -93,7 +94,7 @@ O sistema apresentou mensagens de confirmação e orientação ao usuário duran
 
 A validação funcional demonstrou que o fluxo de agendamento pode ser executado integralmente por meio da interface pública.
 
-Entretanto, não foi realizada uma avaliação cronometrada com cinco participantes externos à equipe. Portanto, não há uma amostra suficiente para determinar o percentual de usuários que concluem a tarefa em até dois minutos sem auxílio.
+Entretanto, não foi registrada uma avaliação cronometrada com cinco participantes externos à equipe. Portanto, não há uma amostra suficiente para determinar o percentual de usuários que concluem a tarefa em até dois minutos sem auxílio.
 
 O RNF08 possui evidências funcionais favoráveis, mas sua meta quantitativa de usabilidade permanece não aferida.
 
@@ -101,13 +102,15 @@ O RNF08 possui evidências funcionais favoráveis, mas sua meta quantitativa de 
 
 A aplicação foi submetida a verificações manuais em navegadores desktop, utilizando o sistema integrado à API e ao banco de dados PostgreSQL.
 
-### Navegadores avaliados
+A matriz de compatibilidade contempla os três navegadores estabelecidos nos critérios de aceitação da Issue #31: Google Chrome, Mozilla Firefox e Microsoft Edge.
 
-| Navegador | Versão | Situação |
-|---|---|---|
-| Google Chrome | 156.0.8078.79 | Avaliado |
-| Mozilla Firefox | 161.0 | Avaliado |
-| Microsoft Edge | Não disponível no ambiente de validação | Não avaliado |
+### Navegadores
+
+| Navegador | Versão | Data da avaliação | Situação |
+|---|---|---|---|
+| Google Chrome | 156.0.8078.79 | 02/12/2026 | Avaliado |
+| Mozilla Firefox | 161.0 | 02/12/2026 | Avaliado |
+| Microsoft Edge | 158.0.4370.61 | 06/12/2026 | Avaliado |
 
 ### Checklist de compatibilidade
 
@@ -115,24 +118,24 @@ Legenda: ✔ (aprovado), ✘ (reprovado), — (não avaliado).
 
 | Funcionalidade | Chrome | Firefox | Edge |
 |---|:---:|:---:|:---:|
-| Consulta de horários: trocar o dia, visualizar horários livres e ocupados | ✔ | ✔ | — |
-| Agendamento: nome, telefone, confirmação e código | ✔ | ✔ | — |
-| Copiar o código da reserva | ✔ | ✔ | — |
-| Minha reserva: consultar, cancelar e remarcar | ✔ | ✔ | — |
-| Limite de duas reservas por dia e tratamento de horários ocupados | ✔ | ✔ | — |
-| Login do proprietário, sessão e logout | ✔ | ✔ | — |
-| Painel: quadras, horários e bloqueios | ✔ | ✔ | — |
-| Painel: agendamentos, filtros, realocação e cancelamento | ✔ | ✔ | — |
-| Relatório de locações e download do PDF | ✔ | ✔ | — |
-| Interface em janela estreita | ✔ | ✔ | — |
+| Consulta de horários: trocar o dia, visualizar horários livres e ocupados | ✔ | ✔ | ✔ |
+| Agendamento: nome, telefone, confirmação e código | ✔ | ✔ | ✔ |
+| Copiar o código da reserva | ✔ | ✔ | ✔ |
+| Minha reserva: consultar, cancelar e remarcar | ✔ | ✔ | ✔ |
+| Limite de duas reservas por dia e tratamento de horários ocupados | ✔ | ✔ | ✔ |
+| Login do proprietário, sessão e logout | ✔ | ✔ | ✔ |
+| Painel: quadras, horários e bloqueios | ✔ | ✔ | ✔ |
+| Painel: agendamentos, filtros, realocação e cancelamento | ✔ | ✔ | ✔ |
+| Relatório de locações e download do PDF | ✔ | ✔ | ✔ |
+| Interface em janela estreita | ✔ | ✔ | ✔ |
 
-Os resultados foram registrados a partir das verificações manuais realizadas pelo integrante responsável pela validação, complementadas por capturas de tela dos cenários executados no Chrome.
+Os resultados foram registrados a partir das verificações manuais realizadas pelo integrante responsável pela validação, complementadas pelas capturas de tela dos cenários executados no Chrome.
 
 ### Verificações funcionais complementares
 
 Durante a execução dos testes, foram observados os seguintes comportamentos:
 
-- Apresentação das três quadras cadastradas e dos respectivos horários.
+- Apresentação das quadras cadastradas e dos respectivos horários.
 - Identificação visual dos horários livres e ocupados.
 - Confirmação de reservas com duração de uma hora.
 - Geração de código de confirmação com oito caracteres.
@@ -146,6 +149,7 @@ Durante a execução dos testes, foram observados os seguintes comportamentos:
 - Renderização adequada de caracteres acentuados no PDF.
 - Tratamento de relatório sem locações no período selecionado.
 - Encerramento da sessão do proprietário.
+- Adaptação da interface em janela estreita.
 
 ### Consolidação dos resultados
 
@@ -153,18 +157,16 @@ Durante a execução dos testes, foram observados os seguintes comportamentos:
 |---|---:|---:|---:|
 | Google Chrome | 10 | 0 | 0 |
 | Mozilla Firefox | 10 | 0 | 0 |
-| Microsoft Edge | 0 | 0 | 10 |
-| **Total** | **20** | **0** | **10** |
+| Microsoft Edge | 10 | 0 | 0 |
+| **Total** | **30** | **0** | **0** |
 
-Os 20 cenários executados foram aprovados, correspondendo a uma taxa de aprovação de 100% entre as verificações realizadas.
+As 30 verificações executadas foram aprovadas, correspondendo a uma taxa de aprovação de 100% entre os cenários avaliados.
 
-Considerando os três navegadores previstos originalmente, a cobertura da matriz de compatibilidade foi de 66,67%.
+A cobertura da matriz de compatibilidade foi de 100%, contemplando os três navegadores previstos.
 
-Não foram identificadas falhas funcionais impeditivas nos dois navegadores avaliados.
+Não foram identificadas falhas funcionais impeditivas nos navegadores avaliados.
 
-O Microsoft Edge não foi incluído na execução manual. Embora compartilhe a base Chromium com o Google Chrome, essa característica não substitui uma validação específica.
-
-O RNF06 foi validado nos navegadores Chrome e Firefox, com cobertura parcial do critério de aceitação original.
+**Resultado do RNF06: aprovado no escopo da matriz de compatibilidade estabelecida.**
 
 ## 4. Tempo de resposta (RNF03)
 
@@ -175,6 +177,8 @@ A avaliação utilizou o mecanismo de medição implementado na #33, executado d
 O script realiza duas requisições à API de disponibilidade. A primeira aquece a conexão e a segunda registra o tempo de resposta, incluindo o recebimento do conteúdo retornado pela API.
 
 ### Resultados de desempenho
+
+Medições realizadas em 02/12/2026.
 
 | Indicador | Resultado |
 |---|---:|
@@ -212,18 +216,20 @@ O teste integra o conjunto de verificações automatizadas registrado em [testes
 |---|---|---|
 | Teste automatizado de integração | Aprovado no CI registrado em 01/12/2026 | Aprovado |
 | Consulta de disponibilidade no passo 6 do demo | 212 ms | Aprovado |
-| Exibição da grade no Chrome e Firefox | Funcionamento confirmado | Aprovado funcionalmente |
+| Exibição da grade no Chrome, Firefox e Edge | Funcionamento confirmado | Aprovado funcionalmente |
 | Tempo de renderização visual da grade | Não mensurado separadamente | Não aferido |
 
 O RNF03 apresentou resultado satisfatório na medição da API, utilizando o modo de execução previsto para a apresentação e um banco Neon independente na região de São Paulo.
 
-A medição representa o tempo da requisição HTTP e não inclui uma aferição específica do tempo de renderização da interface. Também não constitui uma garantia de desempenho para todas as condições de rede ou para outra instância do banco.
+A medição representa o tempo da requisição HTTP e não inclui uma aferição específica do tempo de renderização da interface. Também não constitui garantia de desempenho para todas as condições de rede ou para outras instâncias do banco.
+
+**Resultado do RNF03: aprovado na medição de resposta da API realizada.**
 
 ## 5. Defeitos e não conformidades
 
 ### Defeitos funcionais
 
-Os testes automatizados e as verificações manuais realizadas no Chrome e no Firefox não identificaram falhas funcionais impeditivas.
+Os testes automatizados e as verificações manuais realizadas nos navegadores avaliados não identificaram falhas funcionais impeditivas nos cenários executados.
 
 | Ocorrência | Gravidade | Situação |
 |---|---|---|
@@ -261,7 +267,7 @@ Referências das ocorrências críticas:
 - [GHSA-5gmw-xhrv-c9v3](https://github.com/advisories/GHSA-5gmw-xhrv-c9v3).
 - [GHSA-85c8-ppgw-ccpr](https://github.com/advisories/GHSA-85c8-ppgw-ccpr).
 
-A auditoria das dependências de produção não apresentou vulnerabilidades altas ou críticas.
+A auditoria das dependências de produção não apresentou vulnerabilidades altas ou críticas na execução registrada.
 
 ### Justificativa para manutenção das versões
 
@@ -269,7 +275,13 @@ As correções sugeridas pelo npm envolvem atualizações de versões principais
 
 Não foi executado o comando `npm audit fix --force`, evitando alterações não controladas nas dependências do projeto durante a etapa de validação.
 
-Recomenda-se o tratamento dessas ocorrências em uma atividade específica de manutenção e segurança, contemplando a avaliação da exposição, atualização controlada das dependências e execução dos testes de regressão.
+Recomenda-se o tratamento dessas ocorrências em uma atividade específica de manutenção e segurança, contemplando:
+
+- Avaliação da exposição às vulnerabilidades identificadas.
+- Atualização controlada das dependências.
+- Verificação de compatibilidade.
+- Execução dos testes de regressão.
+- Realização de uma nova auditoria de segurança.
 
 As vulnerabilidades permanecem registradas e não devem ser consideradas corrigidas. O encaminhamento em uma issue específica de manutenção deve ser realizado pela equipe.
 
@@ -343,8 +355,8 @@ Os resultados históricos do CI são apresentados separadamente dos testes locai
 | Requisito | Critério | Resultado | Avaliação |
 |---|---|---|---|
 | RNF03 | Tempo de resposta inferior a 1.500 ms | 212 ms na consulta da API | Aprovado na medição realizada |
-| RNF06 | Compatibilidade entre Chrome, Firefox e Edge | 20 de 20 verificações executadas aprovadas | Parcialmente validado |
-| RNF08 | 80% dos participantes concluem o agendamento em até dois minutos sem ajuda | Fluxo funcional aprovado pela equipe | Meta quantitativa não aferida |
+| RNF06 | Compatibilidade entre Chrome, Firefox e Edge | 30 de 30 verificações aprovadas | Aprovado |
+| RNF08 | 80% dos participantes concluem o agendamento em até dois minutos sem ajuda | Fluxo funcional aprovado | Meta quantitativa não aferida |
 
 ### Indicadores gerais de qualidade
 
@@ -352,13 +364,14 @@ Os resultados históricos do CI são apresentados separadamente dos testes locai
 |---|---|
 | Testes automatizados locais aprovados | 488 de 488 |
 | Taxa de aprovação dos testes automatizados | 100% |
-| Cenários manuais de compatibilidade aprovados | 20 de 20 executados |
+| Verificações manuais de compatibilidade aprovadas | 30 de 30 executadas |
 | Taxa de aprovação dos cenários manuais executados | 100% |
-| Navegadores avaliados | 2 |
+| Cobertura da matriz de compatibilidade | 100% |
+| Navegadores avaliados funcionalmente | 3 de 3 |
 | Tempo de resposta da API de disponibilidade | 212 ms |
 | Falhas funcionais impeditivas identificadas | 0 |
 | Problemas identificados pela análise estática do Flutter | 0 |
-| Vulnerabilidades críticas nas dependências de produção | 0 |
+| Vulnerabilidades críticas em produção na auditoria registrada | 0 |
 
 ## 8. Conclusão
 
@@ -366,12 +379,12 @@ A avaliação demonstrou que o TennisHub apresenta comportamento funcional satis
 
 Os 488 testes automatizados executados localmente foram aprovados, sem falhas registradas. A análise estática do frontend também foi concluída sem problemas.
 
-Nos navegadores Google Chrome e Mozilla Firefox, as verificações manuais confirmaram o funcionamento dos fluxos públicos e administrativos, incluindo consulta de horários, agendamento, remarcação, cancelamento, autenticação, gestão de quadras e emissão de relatórios em PDF.
+Nos navegadores Google Chrome, Mozilla Firefox e Microsoft Edge, as verificações manuais confirmaram o funcionamento dos fluxos públicos e administrativos, incluindo consulta de horários, agendamento, remarcação, cancelamento, autenticação, gestão de quadras, gestão de agendamentos e emissão de relatórios em PDF.
 
 A consulta de disponibilidade apresentou tempo de resposta de 212 ms, atendendo ao limite estabelecido de 1.500 ms na medição realizada.
 
-A auditoria de dependências não identificou vulnerabilidades altas ou críticas em produção, embora tenham sido registradas ocorrências moderadas e vulnerabilidades críticas em ferramentas de desenvolvimento, para avaliação e manutenção específicas.
+A auditoria de dependências não identificou vulnerabilidades altas ou críticas em produção na execução registrada, embora tenham sido documentadas ocorrências moderadas e vulnerabilidades críticas em ferramentas de desenvolvimento, destinadas à avaliação e manutenção específicas.
 
-Os resultados fornecem evidências favoráveis de qualidade funcional, compatibilidade nos navegadores avaliados e desempenho da API. As limitações da avaliação consistem na ausência de testes específicos no Microsoft Edge, na ausência de uma avaliação cronometrada com participantes externos e na ausência de uma medição isolada da renderização visual da grade.
+As limitações da avaliação consistem na ausência de uma avaliação cronometrada com cinco participantes externos à equipe e na ausência de uma medição isolada do tempo de renderização visual da grade.
 
-Dessa forma, o relatório consolida os resultados efetivamente obtidos, assegurando a rastreabilidade das verificações realizadas e distinguindo os requisitos comprovados daqueles cuja validação permanece parcial.
+Dessa forma, os resultados fornecem evidências favoráveis da qualidade funcional, da compatibilidade nos navegadores avaliados e do desempenho da API, preservando a rastreabilidade das verificações realizadas e a transparência quanto aos limites da avaliação.

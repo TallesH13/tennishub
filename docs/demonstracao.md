@@ -18,6 +18,7 @@ Roteiro da #35. Tempo estimado da demonstração: 10 minutos. Ensaie ao menos um
 | Quadras | Quadra 1 (saibro) e Quadra 2 (saibro), R$ 80/h; Quadra 3 (rápida), R$ 100/h |
 | Funcionamento | Segunda a sexta, das 8h às 22h; sábado e domingo, das 8h às 18h |
 | Reservas já feitas | Amanhã às 10h na Quadra 1 e amanhã às 19h na Quadra 2 |
+| Locações realizadas | 29 locações fictícias nos últimos 14 dias, para o relatório ter conteúdo |
 | Proprietário | `OWNER_EMAIL` e `OWNER_PASSWORD` do `api/.env` |
 
 Na demonstração, use o telefone `(31) 98888-1111` para o cliente fictício.
@@ -28,18 +29,20 @@ Se "amanhã" cair num sábado ou domingo, as quadras fecham às 18h e a reserva 
 
 | # | Tempo | Quem fala | O que mostrar | O que dizer |
 |---|---|---|---|---|
-| 1 | 0:00 | | Tela inicial | Problema: reservar quadra sem ligar para o clube e sem criar conta. |
-| 2 | 0:45 | | Trocar para **amanhã** na grade | Horários de 1 hora, livres e ocupados, atualizados sozinhos (RF01). |
-| 3 | 1:30 | | Reservar a Quadra 1 às 9h com nome e telefone | Confirmação com o **código** da reserva; copiar o código (RF02). |
-| 4 | 2:30 | | Reservar a Quadra 3 às 11h com o **mesmo telefone** e depois tentar uma 3ª | A 3ª é recusada: limite de 2 por dia (RF03). |
-| 5 | 3:30 | | Tentar a Quadra 2 às 19h | Horário já ocupado: o sistema não deixa duas pessoas no mesmo horário, nem ao mesmo tempo (RNF01). |
-| 6 | 4:15 | | **Minha reserva**: código + telefone, remarcar e depois cancelar | Mantém o código; só até 2 horas antes (RF04). |
-| 7 | 5:30 | | Área do proprietário: login | Senha com hash, sessão expira em 30 minutos (RF05). |
-| 8 | 6:15 | | Quadras e horários: editar o horário de uma quadra e criar um bloqueio | Mudança aparece na hora para o cliente (RF06, RF07). |
-| 9 | 7:15 | | Agendamentos: filtrar por dia e buscar o cliente pelo nome sem acento | Filtros combinados (RF08). |
-| 10 | 8:00 | | Realocar a reserva das 10h da Quadra 1 com motivo | O painel mostra o telefone para avisar o cliente (RF09, D05). |
-| 11 | 8:45 | | Relatório do mês e download do PDF | Locações realizadas, totais por quadra (RF10). |
-| 12 | 9:30 | | Repositório no GitHub: CI verde e testes | Qualidade: testes automáticos, concorrência e segurança. |
+| 1 | 0:00 | Talles | Tela inicial | Problema: reservar quadra sem ligar para o clube e sem criar conta. |
+| 2 | 0:45 | Talles | Trocar para **amanhã** na grade | Horários de 1 hora, livres e ocupados, atualizados sozinhos (RF01). |
+| 3 | 1:30 | Lucas | Reservar a Quadra 1 às 9h com nome e telefone | Confirmação com o **código** da reserva; copiar o código (RF02). |
+| 4 | 2:30 | Lucas | Reservar a Quadra 3 às 11h com o **mesmo telefone** e depois tentar uma 3ª | A 3ª é recusada: limite de 2 por dia (RF03). |
+| 5 | 3:30 | Lucas | Tentar a Quadra 2 às 19h | Horário já ocupado: o sistema não deixa duas pessoas no mesmo horário, nem ao mesmo tempo (RNF01). |
+| 6 | 4:15 | Lucas | **Minha reserva**: código + telefone, remarcar e depois cancelar | Mantém o código; só até 2 horas antes (RF04). |
+| 7 | 5:30 | Mateus | Área do proprietário: login | Senha com hash, sessão expira em 30 minutos (RF05). |
+| 8 | 6:15 | Mateus | Quadras e horários: editar o horário de uma quadra e criar um bloqueio | Mudança aparece na hora para o cliente (RF06, RF07). |
+| 9 | 7:15 | Mateus | Agendamentos: filtrar por dia e buscar o cliente pelo nome sem acento | Filtros combinados (RF08). |
+| 10 | 8:00 | Samuel | Realocar a reserva das 10h da Quadra 1 com motivo | O painel mostra o telefone para avisar o cliente (RF09, D05). |
+| 11 | 8:45 | Samuel | Relatório: "Mês passado" ou "Este mês", "Gerar relatório" e download do PDF | Locações realizadas, com os clientes e os totais por quadra (RF10). |
+| 12 | 9:30 | Talles | Repositório no GitHub: CI verde e testes | Qualidade: testes automáticos, concorrência e segurança. |
+
+O Tulio opera a máquina durante a apresentação e cuida do plano B.
 
 **Tempo do ensaio:** \_\_ min \_\_ s, em \_\_/\_\_/2026. O que ajustar: \_\_\_\_
 
@@ -52,9 +55,9 @@ Se "amanhã" cair num sábado ou domingo, as quadras fecham às 18h e a reserva 
 | A máquina travou | Segunda máquina com o projeto instalado |
 | Nada funciona | Vídeo gravado da demonstração |
 
-## Conclusão e lições aprendidas (texto para o PDF final)
+## Conclusão e lições aprendidas (resumo)
 
-Pontos levantados a partir do histórico do repositório. O grupo confirma, corrige e completa antes de colocar no PDF.
+Pontos levantados a partir do histórico do repositório e confirmados pelo grupo.
 
 **Planejado contra realizado**
 
@@ -76,12 +79,16 @@ Pontos levantados a partir do histórico do repositório. O grupo confirma, corr
 
 **Trabalho em equipe**
 
-- (Completar: divisão das issues, revisões de PR, comunicação, o que funcionou e o que o grupo faria diferente.)
+- Trabalho dividido por áreas (telas do cliente, painel do proprietário, núcleo de agendamento, API do proprietário e infraestrutura, gestão e qualidade), com ajustes durante os ciclos: quem tinha mais disponibilidade na semana assumiu issues de outras áreas.
+- Comunicação no grupo de mensagens para combinados rápidos e no GitHub como registro formal (issues, Pull Requests e premissas na issue #1).
+- Texto completo, com o que funcionou e o que o grupo faria diferente: [encerramento e lições aprendidas](gerencia/encerramento.md).
 
-## Entrega no Moodle (até 06/12/2026)
+## Entrega final (06/12/2026)
 
-- [ ] PDF final com introdução, Visão, Requisitos, EAP, Cronograma, Riscos, Qualidade, Custos, conclusão e link do GitHub, coerente com o que foi entregue.
-- [ ] Link do repositório conferido numa aba anônima (repositório público ou acesso dado ao professor).
-- [ ] `.zip` único com o PDF e o código, sem `node_modules`, `build`, `.dart_tool` nem `.env`.
-- [ ] `.zip` aberto em outra pasta para conferir se está completo.
-- [ ] Enviado no Moodle e captura da confirmação do envio guardada.
+Por orientação do professor, os documentos do projeto são entregues atualizados no repositório.
+
+- [x] Documentos de gerência na versão final em `docs/gerencia` (Visão, EAP, cronograma, riscos, qualidade, custos e encerramento), aprovados pelo grupo.
+- [x] README final com capturas, decisões do projeto e como rodar.
+- [ ] `develop` promovida para a `main`, com o CI verde.
+- [ ] Link do repositório conferido numa aba anônima (repositório público).
+- [ ] Issues do MVP fechadas; backlog (#36 a #42) aberto com a justificativa.
