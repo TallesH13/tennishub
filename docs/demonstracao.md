@@ -18,6 +18,7 @@ Roteiro da #35. Tempo estimado da demonstração: 10 minutos. Ensaie ao menos um
 | Quadras | Quadra 1 (saibro) e Quadra 2 (saibro), R$ 80/h; Quadra 3 (rápida), R$ 100/h |
 | Funcionamento | Segunda a sexta, das 8h às 22h; sábado e domingo, das 8h às 18h |
 | Reservas já feitas | Amanhã às 10h na Quadra 1 e amanhã às 19h na Quadra 2 |
+| Locações realizadas | 29 locações fictícias nos últimos 14 dias, para o relatório ter conteúdo |
 | Proprietário | `OWNER_EMAIL` e `OWNER_PASSWORD` do `api/.env` |
 
 Na demonstração, use o telefone `(31) 98888-1111` para o cliente fictício.
@@ -38,7 +39,7 @@ Se "amanhã" cair num sábado ou domingo, as quadras fecham às 18h e a reserva 
 | 8 | 6:15 | | Quadras e horários: editar o horário de uma quadra e criar um bloqueio | Mudança aparece na hora para o cliente (RF06, RF07). |
 | 9 | 7:15 | | Agendamentos: filtrar por dia e buscar o cliente pelo nome sem acento | Filtros combinados (RF08). |
 | 10 | 8:00 | | Realocar a reserva das 10h da Quadra 1 com motivo | O painel mostra o telefone para avisar o cliente (RF09, D05). |
-| 11 | 8:45 | | Relatório do mês e download do PDF | Locações realizadas, totais por quadra (RF10). |
+| 11 | 8:45 | | Relatório: "Mês passado" ou "Este mês", "Gerar relatório" e download do PDF | Locações realizadas, com os clientes e os totais por quadra (RF10). |
 | 12 | 9:30 | | Repositório no GitHub: CI verde e testes | Qualidade: testes automáticos, concorrência e segurança. |
 
 **Tempo do ensaio:** \_\_ min \_\_ s, em \_\_/\_\_/2026. O que ajustar: \_\_\_\_
@@ -76,7 +77,9 @@ Pontos levantados a partir do histórico do repositório. O grupo confirma, corr
 
 **Trabalho em equipe**
 
-- (Completar: divisão das issues, revisões de PR, comunicação, o que funcionou e o que o grupo faria diferente.)
+- Trabalho dividido por áreas (telas do cliente, painel do proprietário, núcleo de agendamento, API do proprietário e infraestrutura, gestão e qualidade), com ajustes durante os ciclos: quem tinha mais disponibilidade na semana assumiu issues de outras áreas.
+- Comunicação no grupo de mensagens para combinados rápidos e no GitHub como registro formal (issues, Pull Requests e premissas na issue #1).
+- Texto completo, com o que funcionou e o que o grupo faria diferente: [encerramento e lições aprendidas](gerencia/encerramento.md).
 
 ## Entrega no Moodle (até 06/12/2026)
 

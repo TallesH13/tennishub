@@ -10,8 +10,19 @@ Base: Documento de Visão, versão 6.0 (29/10/2026), com as revisões descritas 
 | 10/11/2026 | 6.1 | Decisões do grupo: backend em Node.js + TypeScript, execução local sem hospedagem, HTTPS apenas em implantação real, premissas adicionais D01 a D14 |
 | 12/11/2026 | 6.2 | Banco de dados no Neon Serverless (plano gratuito), com PostgreSQL local para testes automatizados e plano B da apresentação; premissas D15 a D17 |
 | 03/12/2026 | 6.3 | Premissas D01, D02, D04, D05 e D12 confirmadas pelo grupo (D01 também será informada ao professor); D18 (retenção de dados pessoais, LGPD) registrada; escopo entregue: RF01 a RF10 |
+| 06/12/2026 | 7.0 | Versão final da entrega: situação de cada requisito ao fim do projeto; Documento de Visão consolidado em [gerencia/documento-de-visao.md](gerencia/documento-de-visao.md) |
 
 Os requisitos RF01 a RF10 formam o escopo desta versão (MVP): RF01 a RF03, RF05 a RF08 e RF10 vêm do enunciado do trabalho; RF04 e RF09 foram definidos pelo grupo. Os requisitos RF11 a RF17 são dos módulos complementares (premissa "Funcionalidades Definidas pelo Grupo"). Entre parênteses estão as histórias de usuário que detalham cada requisito.
+
+## Situação na entrega (06/12/2026)
+
+| Requisitos | Situação |
+|---|---|
+| RF01 a RF10 | Entregues e cobertos por testes automatizados ([testes.md](testes.md)) |
+| RNF01 a RNF05 e RNF07 | Atendidos (ver [plano de qualidade](gerencia/plano-de-qualidade.md)) |
+| RNF06 | Parcial: validado em Chrome e Firefox; Edge não testado |
+| RNF08 | Parcial: fluxo validado pela equipe; medição com pessoas de fora não realizada |
+| RF11 a RF17, RNF09 e RNF10 | Módulos complementares, fora do escopo desta versão (backlog, issues #36 a #42) |
 
 ## Requisitos funcionais — parte não gamificada (MVP)
 
