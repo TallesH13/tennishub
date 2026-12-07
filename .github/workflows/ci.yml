@@ -56,7 +56,7 @@ jobs:
         run: flutter test --coverage
       - name: Guardar o relatório de cobertura
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: cobertura-app
           path: app/coverage/lcov.info
@@ -111,7 +111,7 @@ jobs:
       # Registro da cobertura de cada execução (#30): baixe em Actions > execução > Artifacts.
       - name: Guardar o relatório de cobertura
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: cobertura-api
           path: api/coverage/
